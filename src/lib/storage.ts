@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { get as getBlob, put as putBlob } from "@vercel/blob";
 import { neon } from "@neondatabase/serverless";
 import { Redis } from "@upstash/redis";
 import { createInitialState } from "./seed";
@@ -13,6 +14,7 @@ import type {
 } from "./types";
 
 const REDIS_STATE_KEY = "pixels:rotm:state:v1";
+const BLOB_STATE_PATH = "rotm/state.json";
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
 const LOCAL_DATA_FILE = path.join(LOCAL_DATA_DIR, "leaderboard.json");
 const MAX_LOGS = 60;
@@ -29,6 +31,13 @@ function detectBackend(): StorageKind {
     process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (redisUrl && redisToken) {
     return "upstash";
+  }
+  if (
+    (process.env.BLOB_READ_WRITE_TOKEN &&
+      process.env.BLOB_READ_WRITE_TOKEN.trim().length > 0) ||
+    (process.env.BLOB_STORE_ID && process.env.BLOB_STORE_ID.trim().length > 0)
+  ) {
+    return "vercel-blob";
   }
   if (!process.env.VERCEL) {
     return "local-file";
@@ -110,6 +119,32 @@ async function readPersistedState(): Promise<{
     return { state: seed, backend };
   }
 
+  if (backend === "vercel-blob") {
+    try {
+      const result = await getBlob(BLOB_STATE_PATH, {
+        access: "private",
+        useCache: false,
+      });
+      if (result && result.statusCode === 200 && result.stream) {
+        const text = await new Response(result.stream).text();
+        const parsed = JSON.parse(text) as PersistedState;
+        if (parsed && Array.isArray(parsed.rangers)) {
+          return { state: parsed, backend };
+        }
+      }
+    } catch {
+      // Seed blob on first read
+    }
+    const seed = createInitialState();
+    await putBlob(BLOB_STATE_PATH, JSON.stringify(seed, null, 2), {
+      access: "private",
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: "application/json",
+    });
+    return { state: seed, backend };
+  }
+
   if (backend === "local-file") {
     try {
       const raw = await readFile(LOCAL_DATA_FILE, "utf8");
@@ -152,6 +187,16 @@ async function writePersistedState(state: PersistedState): Promise<StorageKind> 
   if (backend === "upstash") {
     const redis = getUpstashClient();
     await redis.set(REDIS_STATE_KEY, normalized);
+    return backend;
+  }
+
+  if (backend === "vercel-blob") {
+    await putBlob(BLOB_STATE_PATH, JSON.stringify(normalized, null, 2), {
+      access: "private",
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: "application/json",
+    });
     return backend;
   }
 

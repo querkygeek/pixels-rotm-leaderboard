@@ -46,6 +46,11 @@ export interface LeaderboardSnapshot {
   config: LeaderboardConfig;
   rangers: Ranger[];
   logs: PointLog[];
-  storageBackend: "neon" | "upstash" | "local-file" | "memory-readonly";
+  storageBackend:
+    | "neon"
+    | "upstash"
+    | "vercel-blob"
+    | "local-file"
+    | "memory-readonly";
   persistenceConfigured: boolean;
 }

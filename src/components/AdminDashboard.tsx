@@ -279,9 +279,11 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
       ? "Neon Postgres"
       : data.storageBackend === "upstash"
         ? "Upstash Redis"
-        : data.storageBackend === "local-file"
-          ? "Local JSON File"
-          : "Read-Only Fallback";
+        : data.storageBackend === "vercel-blob"
+          ? "Vercel Blob"
+          : data.storageBackend === "local-file"
+            ? "Local JSON File"
+            : "Read-Only Fallback";
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
