@@ -1,0 +1,51 @@
+export const CLUB_WINGS = [
+  "Photography",
+  "Design",
+  "Video & Editing",
+  "Cinematography",
+  "Content & PR",
+  "Tech & Web",
+] as const;
+
+export type ClubWing = (typeof CLUB_WINGS)[number];
+
+export interface Ranger {
+  id: string;
+  name: string;
+  wing: string;
+  batch: string;
+  points: number;
+  avatarUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PointLog {
+  id: string;
+  rangerId: string;
+  rangerName: string;
+  delta: number;
+  reason: string;
+  createdAt: string;
+}
+
+export interface LeaderboardConfig {
+  cycleTitle: string;
+  subtitle: string;
+  updatedAt: string;
+}
+
+export interface PersistedState {
+  config: LeaderboardConfig;
+  rangers: Ranger[];
+  logs: PointLog[];
+  initialized: boolean;
+}
+
+export interface LeaderboardSnapshot {
+  config: LeaderboardConfig;
+  rangers: Ranger[];
+  logs: PointLog[];
+  storageBackend: "neon" | "upstash" | "local-file" | "memory-readonly";
+  persistenceConfigured: boolean;
+}
