@@ -13,11 +13,12 @@ import {
   Crown,
   Lightning,
   MagnifyingGlass,
+  Medal,
   Trophy,
   X,
 } from "@phosphor-icons/react";
 import { formatExactDate, formatRelativeTime, getInitials } from "@/lib/format";
-import type { LeaderboardSnapshot, Ranger } from "@/lib/types";
+import type { BuiraEntry, LeaderboardSnapshot, Ranger } from "@/lib/types";
 
 interface LeaderboardClientProps {
   initialData: LeaderboardSnapshot;
@@ -37,7 +38,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   const [lastSyncedAt, setLastSyncedAt] = useState<string>(
     initialData.config.updatedAt
   );
-  const [selectedRanger, setSelectedRanger] = useState<Ranger | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<
+    | { kind: "ranger"; item: Ranger }
+    | { kind: "buira"; item: BuiraEntry }
+    | null
+  >(null);
   const shouldReduceMotion = useReducedMotion();
 
   const refreshLeaderboard = useCallback(async (manual = false) => {
@@ -76,13 +81,13 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   }, [refreshLeaderboard]);
 
   useEffect(() => {
-    if (!selectedRanger) return;
+    if (!selectedEntry) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedRanger(null);
+      if (e.key === "Escape") setSelectedEntry(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedRanger]);
+  }, [selectedEntry]);
 
   const wings = useMemo(() => {
     const set = new Set<string>(data.rangers.map((r) => r.wing));
@@ -118,10 +123,19 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     return data.logs.find((l) => l.rangerId === currentLeader.id) ?? null;
   }, [currentLeader, data.logs]);
 
-  const selectedRangerLogs = useMemo(() => {
-    if (!selectedRanger) return [];
-    return data.logs.filter((l) => l.rangerId === selectedRanger.id);
-  }, [selectedRanger, data.logs]);
+  const selectedEntryLogs = useMemo(() => {
+    if (!selectedEntry) return [];
+    return data.logs.filter((l) => l.rangerId === selectedEntry.item.id);
+  }, [selectedEntry, data.logs]);
+
+  const rankedBuiras = useMemo(() => {
+    return (data.buiras ?? []).map((b, idx) => ({
+      ...b,
+      rank: idx + 1,
+    }));
+  }, [data.buiras]);
+
+  const leadingBuira = rankedBuiras[0] ?? null;
 
   const totalClubPoints = useMemo(
     () => data.rangers.reduce((sum, r) => sum + r.points, 0),
@@ -301,7 +315,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     type="button"
                     layout={!shouldReduceMotion}
                     transition={SPRING_TRANSITION}
-                    onClick={() => setSelectedRanger(ranger)}
+                    onClick={() => setSelectedEntry({ kind: "ranger", item: ranger })}
                     className={`group flex w-full flex-col justify-between rounded-xl border p-6 text-left transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.985] ${
                       isFirst
                         ? "order-first border-amber-500/45 bg-white shadow-sm dark:bg-zinc-900 md:order-none md:min-h-[244px]"
@@ -458,7 +472,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     type="button"
                     layout={!shouldReduceMotion}
                     transition={SPRING_TRANSITION}
-                    onClick={() => setSelectedRanger(ranger)}
+                    onClick={() => setSelectedEntry({ kind: "ranger", item: ranger })}
                     className={`flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.99] sm:px-5 ${
                       isFirst
                         ? "border-amber-500/40 bg-white dark:bg-zinc-900"
@@ -516,6 +530,161 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   </motion.button>
                 );
               })
+            )}
+          </div>
+        </section>
+
+        {/* Buira of the Month Section */}
+        <section
+          id="buira"
+          className="border-t border-zinc-900/10 py-12 dark:border-white/10"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+                Buira of the Month
+              </h2>
+              <p className="mt-1 max-w-[60ch] text-sm text-zinc-600 dark:text-zinc-400">
+                {data.config.buiraSubtitle ??
+                  "Celebrating the legendary seniors, tireless veterans, and iconic Pixels moments of the month."}
+              </p>
+            </div>
+
+            {rankedBuiras.length === 0 ? (
+              <div className="mt-6 rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-white/15 dark:bg-zinc-900/60">
+                <Medal
+                  size={28}
+                  weight="duotone"
+                  className="mx-auto text-amber-500"
+                />
+                <p className="mt-2 font-[family-name:var(--font-display)] text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  No Buira nominees added yet
+                </p>
+                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  Add Buira of the Month entries and points from the Admin
+                  Portal.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                {/* Leading Buira Spotlight */}
+                {leadingBuira ? (
+                  <motion.button
+                    type="button"
+                    layout={!shouldReduceMotion}
+                    transition={SPRING_TRANSITION}
+                    onClick={() =>
+                      setSelectedEntry({ kind: "buira", item: leadingBuira })
+                    }
+                    className="flex w-full flex-col justify-between rounded-xl border border-amber-500/40 bg-white p-6 text-left shadow-sm transition-[transform,border-color] duration-150 ease-out hover:border-amber-500/60 active:scale-[0.99] dark:bg-zinc-900 lg:col-span-5"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1 font-mono text-xs font-bold text-zinc-950">
+                        <Medal size={14} weight="fill" />
+                        <span>Buira #1</span>
+                      </span>
+                      <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                        {data.config.cycleTitle}
+                      </span>
+                    </div>
+
+                    <div className="mt-5 flex items-center gap-4">
+                      <RangerAvatar
+                        name={leadingBuira.name}
+                        size="lg"
+                        highlight
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+                          {leadingBuira.name}
+                        </h3>
+                        <p className="mt-0.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                          {leadingBuira.wing}
+                          {leadingBuira.batch
+                            ? ` - Batch ${leadingBuira.batch}`
+                            : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3.5 py-3 text-sm text-zinc-700 dark:border-white/10 dark:bg-zinc-950/60 dark:text-zinc-300">
+                      {leadingBuira.note}
+                    </div>
+
+                    <div className="mt-5 flex items-baseline justify-between border-t border-zinc-200/80 pt-4 dark:border-white/10">
+                      <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                        Buira Score
+                      </span>
+                      <span className="font-mono text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                        {leadingBuira.points} pts
+                      </span>
+                    </div>
+                  </motion.button>
+                ) : null}
+
+                {/* Buira Contenders List */}
+                <div className="space-y-2.5 lg:col-span-7">
+                  {rankedBuiras.map((buira) => {
+                    const isFirst = buira.rank === 1;
+                    return (
+                      <motion.button
+                        key={buira.id}
+                        type="button"
+                        layout={!shouldReduceMotion}
+                        transition={SPRING_TRANSITION}
+                        onClick={() =>
+                          setSelectedEntry({ kind: "buira", item: buira })
+                        }
+                        className={`flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.99] sm:px-5 ${
+                          isFirst
+                            ? "border-amber-500/35 bg-white dark:bg-zinc-900"
+                            : "border-zinc-900/10 bg-white/90 hover:border-amber-500/40 dark:border-white/10 dark:bg-zinc-900/70 dark:hover:border-amber-500/40"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          <span
+                            className={`inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${
+                              isFirst
+                                ? "bg-amber-500 text-zinc-950"
+                                : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                            }`}
+                          >
+                            #{buira.rank}
+                          </span>
+                          <RangerAvatar
+                            name={buira.name}
+                            size="sm"
+                            highlight={isFirst}
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-[family-name:var(--font-display)] text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                              {buira.name}
+                            </p>
+                            <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
+                              {buira.wing}
+                              {buira.batch ? ` - Batch ${buira.batch}` : ""}
+                              {buira.note ? ` - ${buira.note}` : ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        <span
+                          className={`shrink-0 font-mono text-lg font-bold tabular-nums ${
+                            isFirst
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-zinc-950 dark:text-zinc-100"
+                          }`}
+                        >
+                          {buira.points}{" "}
+                          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                            pts
+                          </span>
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
         </section>
@@ -592,15 +761,15 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           </div>
         </footer>
 
-        {/* Ranger History Modal */}
+        {/* Entry History Modal */}
         <AnimatePresence>
-          {selectedRanger ? (
+          {selectedEntry ? (
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
-              onClick={() => setSelectedRanger(null)}
+              onClick={() => setSelectedEntry(null)}
               className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 p-4 backdrop-blur-sm"
             >
               <motion.div
@@ -613,32 +782,41 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${selectedRanger.name} point history`}
+                aria-label={`${selectedEntry.item.name} point history`}
                 className="w-full max-w-lg rounded-xl border border-zinc-900/15 bg-white p-6 shadow-xl dark:border-white/15 dark:bg-zinc-900"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3.5">
                     <RangerAvatar
-                      name={selectedRanger.name}
-                      avatarUrl={selectedRanger.avatarUrl}
+                      name={selectedEntry.item.name}
+                      avatarUrl={
+                        selectedEntry.kind === "ranger"
+                          ? selectedEntry.item.avatarUrl
+                          : undefined
+                      }
                       size="md"
                       highlight
                     />
                     <div>
-                      <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-zinc-950 dark:text-zinc-50">
-                        {selectedRanger.name}
-                      </h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-zinc-950 dark:text-zinc-50">
+                          {selectedEntry.item.name}
+                        </h3>
+                        <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                          {selectedEntry.kind === "buira" ? "Buira" : "Ranger"}
+                        </span>
+                      </div>
                       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                        {selectedRanger.wing}
-                        {selectedRanger.batch
-                          ? ` - Batch ${selectedRanger.batch}`
+                        {selectedEntry.item.wing}
+                        {selectedEntry.item.batch
+                          ? ` - Batch ${selectedEntry.item.batch}`
                           : ""}
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSelectedRanger(null)}
+                    onClick={() => setSelectedEntry(null)}
                     aria-label="Close modal"
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   >
@@ -646,12 +824,18 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   </button>
                 </div>
 
+                {selectedEntry.kind === "buira" && selectedEntry.item.note ? (
+                  <p className="mt-4 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-700 dark:border-white/10 dark:bg-zinc-950/60 dark:text-zinc-300">
+                    {selectedEntry.item.note}
+                  </p>
+                ) : null}
+
                 <div className="mt-5 flex items-center justify-between rounded-lg bg-zinc-100 px-4 py-3 dark:bg-zinc-950/70">
                   <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
                     Current Score
                   </span>
                   <span className="font-mono text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
-                    {selectedRanger.points} pts
+                    {selectedEntry.item.points} pts
                   </span>
                 </div>
 
@@ -660,12 +844,12 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     Contribution Log
                   </h4>
                   <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-                    {selectedRangerLogs.length === 0 ? (
+                    {selectedEntryLogs.length === 0 ? (
                       <p className="py-4 text-sm text-zinc-500 dark:text-zinc-400">
                         No individual point logs recorded yet.
                       </p>
                     ) : (
-                      selectedRangerLogs.map((log) => (
+                      selectedEntryLogs.map((log) => (
                         <div
                           key={log.id}
                           className="flex items-start justify-between gap-3 rounded-lg border border-zinc-200/80 px-3.5 py-2.5 dark:border-white/10"

@@ -5,8 +5,9 @@ import path from "path";
 import { get as getBlob, put as putBlob } from "@vercel/blob";
 import { neon } from "@neondatabase/serverless";
 import { Redis } from "@upstash/redis";
-import { createInitialState } from "./seed";
+import { createInitialBuiras, createInitialState } from "./seed";
 import type {
+  BuiraEntry,
   LeaderboardSnapshot,
   PersistedState,
   PointLog,
@@ -45,14 +46,45 @@ function detectBackend(): StorageKind {
   return "memory-readonly";
 }
 
-function sortRangers(rangers: Ranger[]): Ranger[] {
-  return [...rangers].sort((a, b) => {
+function sortByScore<
+  T extends { points: number; updatedAt: string; name: string },
+>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
     if (b.points !== a.points) return b.points - a.points;
     if (b.updatedAt !== a.updatedAt) {
       return b.updatedAt.localeCompare(a.updatedAt);
     }
     return a.name.localeCompare(b.name);
   });
+}
+
+function normalizeLoadedState(raw: PersistedState): PersistedState {
+  return {
+    ...raw,
+    config: {
+      ...raw.config,
+      buiraSubtitle:
+        raw.config.buiraSubtitle ??
+        "Celebrating the legendary seniors, tireless veterans, and iconic Pixels moments of the month.",
+    },
+    rangers: Array.isArray(raw.rangers) ? raw.rangers : [],
+    buiras: Array.isArray(raw.buiras) ? raw.buiras : createInitialBuiras(),
+    logs: Array.isArray(raw.logs) ? raw.logs : [],
+  };
+}
+
+function buildSnapshot(
+  state: PersistedState,
+  backend: StorageKind
+): LeaderboardSnapshot {
+  return {
+    config: state.config,
+    rangers: sortByScore(state.rangers),
+    buiras: sortByScore(state.buiras ?? []),
+    logs: state.logs.slice(0, MAX_LOGS),
+    storageBackend: backend,
+    persistenceConfigured: backend !== "memory-readonly",
+  };
 }
 
 function getUpstashClient(): Redis {
@@ -97,7 +129,10 @@ async function readPersistedState(): Promise<{
       SELECT payload FROM rotm_state WHERE id = 'primary' LIMIT 1
     `;
     if (rows.length > 0 && rows[0]?.payload) {
-      return { state: rows[0].payload as PersistedState, backend };
+      return {
+        state: normalizeLoadedState(rows[0].payload as PersistedState),
+        backend,
+      };
     }
     const seed = createInitialState();
     await sql`
@@ -112,7 +147,7 @@ async function readPersistedState(): Promise<{
     const redis = getUpstashClient();
     const existing = await redis.get<PersistedState>(REDIS_STATE_KEY);
     if (existing && typeof existing === "object" && "rangers" in existing) {
-      return { state: existing, backend };
+      return { state: normalizeLoadedState(existing), backend };
     }
     const seed = createInitialState();
     await redis.set(REDIS_STATE_KEY, seed);
@@ -129,7 +164,7 @@ async function readPersistedState(): Promise<{
         const text = await new Response(result.stream).text();
         const parsed = JSON.parse(text) as PersistedState;
         if (parsed && Array.isArray(parsed.rangers)) {
-          return { state: parsed, backend };
+          return { state: normalizeLoadedState(parsed), backend };
         }
       }
     } catch {
@@ -150,7 +185,7 @@ async function readPersistedState(): Promise<{
       const raw = await readFile(LOCAL_DATA_FILE, "utf8");
       const parsed = JSON.parse(raw) as PersistedState;
       if (parsed && Array.isArray(parsed.rangers)) {
-        return { state: parsed, backend };
+        return { state: normalizeLoadedState(parsed), backend };
       }
     } catch {
       // Seed local file on first read
@@ -168,7 +203,8 @@ async function writePersistedState(state: PersistedState): Promise<StorageKind> 
   const backend = detectBackend();
   const normalized: PersistedState = {
     ...state,
-    rangers: sortRangers(state.rangers),
+    rangers: sortByScore(state.rangers),
+    buiras: sortByScore(state.buiras ?? []),
     logs: state.logs.slice(0, MAX_LOGS),
   };
 
@@ -224,13 +260,7 @@ export class PersistenceNotConfiguredError extends Error {
 
 export async function getLeaderboardSnapshot(): Promise<LeaderboardSnapshot> {
   const { state, backend } = await readPersistedState();
-  return {
-    config: state.config,
-    rangers: sortRangers(state.rangers),
-    logs: state.logs,
-    storageBackend: backend,
-    persistenceConfigured: backend !== "memory-readonly",
-  };
+  return buildSnapshot(state, backend);
 }
 
 export async function addRanger(input: {
@@ -282,13 +312,7 @@ export async function addRanger(input: {
   const backend = await writePersistedState(nextState);
   return {
     ranger: newRanger,
-    snapshot: {
-      config: nextState.config,
-      rangers: sortRangers(nextState.rangers),
-      logs: nextState.logs.slice(0, MAX_LOGS),
-      storageBackend: backend,
-      persistenceConfigured: true,
-    },
+    snapshot: buildSnapshot(nextState, backend),
   };
 }
 
@@ -319,6 +343,7 @@ export async function adjustRangerPoints(input: {
   const nextLogs: PointLog[] = [
     {
       id: `log-${randomUUID().slice(0, 8)}`,
+      category: "ranger",
       rangerId: updatedRanger.id,
       rangerName: updatedRanger.name,
       delta: actualDelta,
@@ -339,13 +364,7 @@ export async function adjustRangerPoints(input: {
   const backend = await writePersistedState(nextState);
   return {
     ranger: updatedRanger,
-    snapshot: {
-      config: nextState.config,
-      rangers: sortRangers(nextState.rangers),
-      logs: nextState.logs.slice(0, MAX_LOGS),
-      storageBackend: backend,
-      persistenceConfigured: true,
-    },
+    snapshot: buildSnapshot(nextState, backend),
   };
 }
 
@@ -395,6 +414,7 @@ export async function updateRangerDetails(input: {
   if (delta !== 0) {
     nextLogs.unshift({
       id: `log-${randomUUID().slice(0, 8)}`,
+      category: "ranger",
       rangerId: updatedRanger.id,
       rangerName: updatedRanger.name,
       delta,
@@ -412,13 +432,7 @@ export async function updateRangerDetails(input: {
   const backend = await writePersistedState(nextState);
   return {
     ranger: updatedRanger,
-    snapshot: {
-      config: nextState.config,
-      rangers: sortRangers(nextState.rangers),
-      logs: nextState.logs.slice(0, MAX_LOGS),
-      storageBackend: backend,
-      persistenceConfigured: true,
-    },
+    snapshot: buildSnapshot(nextState, backend),
   };
 }
 
@@ -436,18 +450,207 @@ export async function deleteRanger(
   };
 
   const backend = await writePersistedState(nextState);
-  return {
-    config: nextState.config,
-    rangers: sortRangers(nextState.rangers),
-    logs: nextState.logs.slice(0, MAX_LOGS),
-    storageBackend: backend,
-    persistenceConfigured: true,
+  return buildSnapshot(nextState, backend);
+}
+
+export async function addBuira(input: {
+  name: string;
+  wing: string;
+  batch?: string;
+  points?: number;
+  note?: string;
+}): Promise<{ buira: BuiraEntry; snapshot: LeaderboardSnapshot }> {
+  const { state } = await readPersistedState();
+  const now = new Date().toISOString();
+  const cleanName = input.name.trim();
+  const cleanWing = input.wing.trim() || "Photography";
+  const cleanBatch = (input.batch ?? "").trim();
+  const initialPoints = Number.isFinite(input.points)
+    ? Math.max(0, Math.round(Number(input.points)))
+    : 0;
+  const cleanNote =
+    input.note?.trim() || "Nominated for Buira of the Month";
+
+  const newBuira: BuiraEntry = {
+    id: `bui-${randomUUID().slice(0, 8)}`,
+    name: cleanName,
+    wing: cleanWing,
+    batch: cleanBatch,
+    points: initialPoints,
+    note: cleanNote,
+    createdAt: now,
+    updatedAt: now,
   };
+
+  const nextLogs: PointLog[] = [...state.logs];
+  if (initialPoints > 0) {
+    nextLogs.unshift({
+      id: `log-${randomUUID().slice(0, 8)}`,
+      category: "buira",
+      rangerId: newBuira.id,
+      rangerName: `${newBuira.name} (Buira)`,
+      delta: initialPoints,
+      reason: cleanNote,
+      createdAt: now,
+    });
+  }
+
+  const nextState: PersistedState = {
+    ...state,
+    buiras: [...(state.buiras ?? []), newBuira],
+    logs: nextLogs,
+  };
+
+  const backend = await writePersistedState(nextState);
+  return {
+    buira: newBuira,
+    snapshot: buildSnapshot(nextState, backend),
+  };
+}
+
+export async function adjustBuiraPoints(input: {
+  id: string;
+  delta: number;
+  reason?: string;
+}): Promise<{ buira: BuiraEntry; snapshot: LeaderboardSnapshot } | null> {
+  const { state } = await readPersistedState();
+  const currentBuiras = state.buiras ?? [];
+  const index = currentBuiras.findIndex((b) => b.id === input.id);
+  if (index === -1) return null;
+
+  const target = currentBuiras[index];
+  const now = new Date().toISOString();
+  const cleanDelta = Math.round(input.delta);
+  const nextPoints = Math.max(0, target.points + cleanDelta);
+  const actualDelta = nextPoints - target.points;
+
+  const updatedBuira: BuiraEntry = {
+    ...target,
+    points: nextPoints,
+    note: input.reason?.trim() || target.note,
+    updatedAt: now,
+  };
+
+  const nextBuiras = [...currentBuiras];
+  nextBuiras[index] = updatedBuira;
+
+  const nextLogs: PointLog[] = [
+    {
+      id: `log-${randomUUID().slice(0, 8)}`,
+      category: "buira",
+      rangerId: updatedBuira.id,
+      rangerName: `${updatedBuira.name} (Buira)`,
+      delta: actualDelta,
+      reason:
+        input.reason?.trim() ||
+        (actualDelta >= 0
+          ? "Buira points awarded by Admin"
+          : "Buira points adjusted by Admin"),
+      createdAt: now,
+    },
+    ...state.logs,
+  ];
+
+  const nextState: PersistedState = {
+    ...state,
+    buiras: nextBuiras,
+    logs: nextLogs,
+  };
+
+  const backend = await writePersistedState(nextState);
+  return {
+    buira: updatedBuira,
+    snapshot: buildSnapshot(nextState, backend),
+  };
+}
+
+export async function updateBuiraDetails(input: {
+  id: string;
+  name?: string;
+  wing?: string;
+  batch?: string;
+  points?: number;
+  note?: string;
+}): Promise<{ buira: BuiraEntry; snapshot: LeaderboardSnapshot } | null> {
+  const { state } = await readPersistedState();
+  const currentBuiras = state.buiras ?? [];
+  const index = currentBuiras.findIndex((b) => b.id === input.id);
+  if (index === -1) return null;
+
+  const target = currentBuiras[index];
+  const now = new Date().toISOString();
+  const nextName = input.name?.trim() ? input.name.trim() : target.name;
+  const nextWing = input.wing?.trim() ? input.wing.trim() : target.wing;
+  const nextBatch =
+    input.batch !== undefined ? input.batch.trim() : target.batch;
+  const nextNote =
+    input.note !== undefined && input.note.trim() ? input.note.trim() : target.note;
+  const nextPoints =
+    input.points !== undefined && Number.isFinite(input.points)
+      ? Math.max(0, Math.round(input.points))
+      : target.points;
+  const delta = nextPoints - target.points;
+
+  const updatedBuira: BuiraEntry = {
+    ...target,
+    name: nextName,
+    wing: nextWing,
+    batch: nextBatch,
+    points: nextPoints,
+    note: nextNote,
+    updatedAt: now,
+  };
+
+  const nextBuiras = [...currentBuiras];
+  nextBuiras[index] = updatedBuira;
+
+  const nextLogs = [...state.logs];
+  if (delta !== 0) {
+    nextLogs.unshift({
+      id: `log-${randomUUID().slice(0, 8)}`,
+      category: "buira",
+      rangerId: updatedBuira.id,
+      rangerName: `${updatedBuira.name} (Buira)`,
+      delta,
+      reason: nextNote,
+      createdAt: now,
+    });
+  }
+
+  const nextState: PersistedState = {
+    ...state,
+    buiras: nextBuiras,
+    logs: nextLogs,
+  };
+
+  const backend = await writePersistedState(nextState);
+  return {
+    buira: updatedBuira,
+    snapshot: buildSnapshot(nextState, backend),
+  };
+}
+
+export async function deleteBuira(
+  id: string
+): Promise<LeaderboardSnapshot | null> {
+  const { state } = await readPersistedState();
+  const currentBuiras = state.buiras ?? [];
+  if (!currentBuiras.some((b) => b.id === id)) return null;
+
+  const nextState: PersistedState = {
+    ...state,
+    buiras: currentBuiras.filter((b) => b.id !== id),
+    logs: state.logs.filter((l) => l.rangerId !== id),
+  };
+
+  const backend = await writePersistedState(nextState);
+  return buildSnapshot(nextState, backend);
 }
 
 export async function updateLeaderboardConfig(input: {
   cycleTitle?: string;
   subtitle?: string;
+  buiraSubtitle?: string;
   resetAllPoints?: boolean;
 }): Promise<LeaderboardSnapshot> {
   const { state } = await readPersistedState();
@@ -456,10 +659,15 @@ export async function updateLeaderboardConfig(input: {
   const nextConfig = {
     cycleTitle: input.cycleTitle?.trim() || state.config.cycleTitle,
     subtitle: input.subtitle?.trim() || state.config.subtitle,
+    buiraSubtitle:
+      input.buiraSubtitle?.trim() ||
+      state.config.buiraSubtitle ||
+      "Celebrating the legendary seniors, tireless veterans, and iconic Pixels moments of the month.",
     updatedAt: now,
   };
 
   let nextRangers = state.rangers;
+  let nextBuiras = state.buiras ?? [];
   let nextLogs = state.logs;
 
   if (input.resetAllPoints) {
@@ -468,11 +676,16 @@ export async function updateLeaderboardConfig(input: {
       points: 0,
       updatedAt: now,
     }));
+    nextBuiras = nextBuiras.map((b) => ({
+      ...b,
+      points: 0,
+      updatedAt: now,
+    }));
     nextLogs = [
       {
         id: `log-${randomUUID().slice(0, 8)}`,
         rangerId: "system",
-        rangerName: "All Rangers",
+        rangerName: "All Rangers & Buiras",
         delta: 0,
         reason: `New cycle started (${nextConfig.cycleTitle})`,
         createdAt: now,
@@ -484,15 +697,10 @@ export async function updateLeaderboardConfig(input: {
     ...state,
     config: nextConfig,
     rangers: nextRangers,
+    buiras: nextBuiras,
     logs: nextLogs,
   };
 
   const backend = await writePersistedState(nextState);
-  return {
-    config: nextState.config,
-    rangers: sortRangers(nextState.rangers),
-    logs: nextState.logs.slice(0, MAX_LOGS),
-    storageBackend: backend,
-    persistenceConfigured: true,
-  };
+  return buildSnapshot(nextState, backend);
 }

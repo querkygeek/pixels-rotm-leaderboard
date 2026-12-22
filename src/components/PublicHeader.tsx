@@ -16,7 +16,27 @@ export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
           </span>
         </div>
 
-        <nav className="flex items-center gap-2.5">
+        <nav className="flex items-center gap-2.5 sm:gap-5">
+          <div className="hidden items-center gap-5 text-sm font-medium text-zinc-600 dark:text-zinc-300 md:flex">
+            <a
+              href="#standings"
+              className="whitespace-nowrap transition-colors hover:text-zinc-950 dark:hover:text-white"
+            >
+              Rangers
+            </a>
+            <a
+              href="#buira"
+              className="whitespace-nowrap transition-colors hover:text-zinc-950 dark:hover:text-white"
+            >
+              Buira
+            </a>
+            <a
+              href="#activity"
+              className="whitespace-nowrap transition-colors hover:text-zinc-950 dark:hover:text-white"
+            >
+              Activity
+            </a>
+          </div>
           <ThemeToggle />
           <Link
             href="/admin"

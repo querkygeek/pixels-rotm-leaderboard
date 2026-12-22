@@ -20,8 +20,20 @@ export interface Ranger {
   updatedAt: string;
 }
 
+export interface BuiraEntry {
+  id: string;
+  name: string;
+  wing: string;
+  batch: string;
+  points: number;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PointLog {
   id: string;
+  category?: "ranger" | "buira";
   rangerId: string;
   rangerName: string;
   delta: number;
@@ -32,12 +44,14 @@ export interface PointLog {
 export interface LeaderboardConfig {
   cycleTitle: string;
   subtitle: string;
+  buiraSubtitle?: string;
   updatedAt: string;
 }
 
 export interface PersistedState {
   config: LeaderboardConfig;
   rangers: Ranger[];
+  buiras?: BuiraEntry[];
   logs: PointLog[];
   initialized: boolean;
 }
@@ -45,6 +59,7 @@ export interface PersistedState {
 export interface LeaderboardSnapshot {
   config: LeaderboardConfig;
   rangers: Ranger[];
+  buiras: BuiraEntry[];
   logs: PointLog[];
   storageBackend:
     | "neon"

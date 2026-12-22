@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle,
+  Crown,
   Database,
   MagnifyingGlass,
+  Medal,
   PencilSimple,
   Plus,
   SignOut,
@@ -17,7 +19,12 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { formatRelativeTime } from "@/lib/format";
-import { CLUB_WINGS, type LeaderboardSnapshot, type Ranger } from "@/lib/types";
+import {
+  CLUB_WINGS,
+  type BuiraEntry,
+  type LeaderboardSnapshot,
+  type Ranger,
+} from "@/lib/types";
 import { PixelsBrandMark } from "./PixelsBrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -25,26 +32,30 @@ interface AdminDashboardProps {
   initialData: LeaderboardSnapshot;
 }
 
+type CategoryTab = "ranger" | "buira";
+type EditableEntry =
+  | { kind: "ranger"; item: Ranger }
+  | { kind: "buira"; item: BuiraEntry };
+
 const QUICK_DELTAS = [10, 25, 50, -10] as const;
 
 export function AdminDashboard({ initialData }: AdminDashboardProps) {
   const router = useRouter();
   const [data, setData] = useState<LeaderboardSnapshot>(initialData);
+  const [activeTab, setActiveTab] = useState<CategoryTab>("ranger");
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Add Ranger state
   const [newName, setNewName] = useState("");
   const [newWing, setNewWing] = useState<string>(CLUB_WINGS[0]);
   const [newBatch, setNewBatch] = useState("");
   const [newPoints, setNewPoints] = useState("0");
-  const [newReason, setNewReason] = useState("");
-  const [addingRanger, setAddingRanger] = useState(false);
+  const [newNote, setNewNote] = useState("");
+  const [addingEntry, setAddingEntry] = useState(false);
 
-  // Quick award reason & custom delta state
   const [awardReason, setAwardReason] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [customDeltaById, setCustomDeltaById] = useState<Record<string, string>>(
@@ -52,19 +63,28 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
   );
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  // Edit Ranger modal state
-  const [editingRanger, setEditingRanger] = useState<Ranger | null>(null);
+  const [editingEntry, setEditingEntry] = useState<EditableEntry | null>(null);
   const [editName, setEditName] = useState("");
   const [editWing, setEditWing] = useState("");
   const [editBatch, setEditBatch] = useState("");
   const [editPoints, setEditPoints] = useState("");
-  const [editReason, setEditReason] = useState("");
+  const [editNote, setEditNote] = useState("");
 
-  // Cycle config state
   const [cycleTitle, setCycleTitle] = useState(initialData.config.cycleTitle);
-  const [cycleSubtitle, setCycleSubtitle] = useState(initialData.config.subtitle);
+  const [cycleSubtitle, setCycleSubtitle] = useState(
+    initialData.config.subtitle
+  );
+  const [buiraSubtitle, setBuiraSubtitle] = useState(
+    initialData.config.buiraSubtitle ??
+      "Celebrating the legendary seniors, tireless veterans, and iconic Pixels moments of the month."
+  );
   const [savingConfig, setSavingConfig] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const isBuira = activeTab === "buira";
+  const singularLabel = isBuira ? "Buira" : "Ranger";
+  const pluralLabel = isBuira ? "Buiras" : "Rangers";
+  const apiBase = isBuira ? "/api/admin/buiras" : "/api/admin/rangers";
 
   function showToast(type: "success" | "error", text: string) {
     setStatusMessage({ type, text });
@@ -75,57 +95,73 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
     router.refresh();
   }
 
-  async function handleAddRanger(e: FormEvent<HTMLFormElement>) {
+  async function handleAddEntry(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!newName.trim() || addingRanger) return;
+    if (!newName.trim() || addingEntry) return;
 
-    setAddingRanger(true);
+    setAddingEntry(true);
     setStatusMessage(null);
 
     try {
-      const res = await fetch("/api/admin/rangers", {
+      const payloadBody = isBuira
+        ? {
+            name: newName.trim(),
+            wing: newWing,
+            batch: newBatch.trim(),
+            points: Number(newPoints || 0),
+            note: newNote.trim() || undefined,
+          }
+        : {
+            name: newName.trim(),
+            wing: newWing,
+            batch: newBatch.trim(),
+            points: Number(newPoints || 0),
+            reason: newNote.trim() || undefined,
+          };
+
+      const res = await fetch(apiBase, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: newName.trim(),
-          wing: newWing,
-          batch: newBatch.trim(),
-          points: Number(newPoints || 0),
-          reason: newReason.trim() || undefined,
-        }),
+        body: JSON.stringify(payloadBody),
       });
       const payload = (await res.json()) as {
         snapshot?: LeaderboardSnapshot;
         ranger?: Ranger;
+        buira?: BuiraEntry;
         error?: string;
       };
       if (!res.ok || !payload.snapshot) {
-        showToast("error", payload.error || "Could not add Ranger.");
+        showToast("error", payload.error || `Could not add ${singularLabel}.`);
         return;
       }
       setData(payload.snapshot);
       setNewName("");
       setNewBatch("");
       setNewPoints("0");
-      setNewReason("");
+      setNewNote("");
+      const createdName =
+        payload.buira?.name ?? payload.ranger?.name ?? singularLabel;
       showToast(
         "success",
-        `Added ${payload.ranger?.name ?? "Ranger"} to the live leaderboard.`
+        `Added ${createdName} to the live ${singularLabel} leaderboard.`
       );
     } catch {
-      showToast("error", "Network error while adding Ranger.");
+      showToast("error", `Network error while adding ${singularLabel}.`);
     } finally {
-      setAddingRanger(false);
+      setAddingEntry(false);
     }
   }
 
-  async function handleAdjustPoints(ranger: Ranger, delta: number) {
+  async function handleAdjustPoints(
+    entry: Ranger | BuiraEntry,
+    delta: number
+  ) {
     if (!Number.isFinite(delta) || delta === 0) return;
-    setBusyId(ranger.id);
+    setBusyId(entry.id);
     setStatusMessage(null);
 
     try {
-      const res = await fetch(`/api/admin/rangers/${ranger.id}`, {
+      const res = await fetch(`${apiBase}/${entry.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -143,10 +179,10 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         return;
       }
       setData(payload.snapshot);
-      setCustomDeltaById((prev) => ({ ...prev, [ranger.id]: "" }));
+      setCustomDeltaById((prev) => ({ ...prev, [entry.id]: "" }));
       showToast(
         "success",
-        `Updated ${ranger.name} (${delta > 0 ? `+${delta}` : delta} pts). Live leaderboard updated.`
+        `Updated ${entry.name} (${delta > 0 ? `+${delta}` : delta} pts). Live leaderboard updated.`
       );
     } catch {
       showToast("error", "Network error while updating points.");
@@ -155,45 +191,64 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
     }
   }
 
-  function openEditModal(ranger: Ranger) {
-    setEditingRanger(ranger);
-    setEditName(ranger.name);
-    setEditWing(ranger.wing);
-    setEditBatch(ranger.batch);
-    setEditPoints(String(ranger.points));
-    setEditReason("");
+  function openEditModal(entry: EditableEntry) {
+    setEditingEntry(entry);
+    setEditName(entry.item.name);
+    setEditWing(entry.item.wing);
+    setEditBatch(entry.item.batch);
+    setEditPoints(String(entry.item.points));
+    setEditNote(entry.kind === "buira" ? entry.item.note : "");
   }
 
   async function handleSaveEdit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!editingRanger) return;
+    if (!editingEntry) return;
 
-    setBusyId(editingRanger.id);
+    const targetApi =
+      editingEntry.kind === "buira"
+        ? `/api/admin/buiras/${editingEntry.item.id}`
+        : `/api/admin/rangers/${editingEntry.item.id}`;
+
+    setBusyId(editingEntry.item.id);
     setStatusMessage(null);
 
     try {
-      const res = await fetch(`/api/admin/rangers/${editingRanger.id}`, {
+      const bodyPayload =
+        editingEntry.kind === "buira"
+          ? {
+              name: editName.trim(),
+              wing: editWing,
+              batch: editBatch.trim(),
+              points: Number(editPoints),
+              note: editNote.trim() || undefined,
+            }
+          : {
+              name: editName.trim(),
+              wing: editWing,
+              batch: editBatch.trim(),
+              points: Number(editPoints),
+              reason: editNote.trim() || undefined,
+            };
+
+      const res = await fetch(targetApi, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: editName.trim(),
-          wing: editWing,
-          batch: editBatch.trim(),
-          points: Number(editPoints),
-          reason: editReason.trim() || undefined,
-        }),
+        body: JSON.stringify(bodyPayload),
       });
       const payload = (await res.json()) as {
         snapshot?: LeaderboardSnapshot;
         error?: string;
       };
       if (!res.ok || !payload.snapshot) {
-        showToast("error", payload.error || "Failed to save Ranger changes.");
+        showToast("error", payload.error || "Failed to save changes.");
         return;
       }
       setData(payload.snapshot);
-      setEditingRanger(null);
-      showToast("success", "Ranger profile and score updated.");
+      setEditingEntry(null);
+      showToast(
+        "success",
+        `${editingEntry.kind === "buira" ? "Buira" : "Ranger"} profile and score updated.`
+      );
     } catch {
       showToast("error", "Network error while saving changes.");
     } finally {
@@ -201,12 +256,12 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
     }
   }
 
-  async function handleDeleteRanger(id: string) {
+  async function handleDeleteEntry(id: string) {
     setBusyId(id);
     setStatusMessage(null);
 
     try {
-      const res = await fetch(`/api/admin/rangers/${id}`, {
+      const res = await fetch(`${apiBase}/${id}`, {
         method: "DELETE",
       });
       const payload = (await res.json()) as {
@@ -214,14 +269,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         error?: string;
       };
       if (!res.ok || !payload.snapshot) {
-        showToast("error", payload.error || "Failed to remove Ranger.");
+        showToast("error", payload.error || `Failed to remove ${singularLabel}.`);
         return;
       }
       setData(payload.snapshot);
       setConfirmDeleteId(null);
-      showToast("success", "Ranger removed from leaderboard.");
+      showToast("success", `${singularLabel} removed from leaderboard.`);
     } catch {
-      showToast("error", "Network error while removing Ranger.");
+      showToast("error", `Network error while removing ${singularLabel}.`);
     } finally {
       setBusyId(null);
     }
@@ -238,6 +293,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         body: JSON.stringify({
           cycleTitle: cycleTitle.trim(),
           subtitle: cycleSubtitle.trim(),
+          buiraSubtitle: buiraSubtitle.trim(),
           resetAllPoints,
         }),
       });
@@ -254,8 +310,8 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
       showToast(
         "success",
         resetAllPoints
-          ? "Cycle reset complete. All Rangers set to 0 points."
-          : "Cycle title and description updated."
+          ? "Cycle reset complete. All Rangers and Buiras set to 0 points."
+          : "Cycle title and descriptions updated."
       );
     } catch {
       showToast("error", "Network error while updating cycle settings.");
@@ -264,13 +320,16 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
     }
   }
 
-  const filteredRangers = data.rangers.filter((r) => {
+  const activeItems = isBuira ? data.buiras : data.rangers;
+  const filteredEntries = activeItems.filter((item) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
+    const extra = "note" in item ? item.note.toLowerCase() : "";
     return (
-      r.name.toLowerCase().includes(q) ||
-      r.wing.toLowerCase().includes(q) ||
-      r.batch.toLowerCase().includes(q)
+      item.name.toLowerCase().includes(q) ||
+      item.wing.toLowerCase().includes(q) ||
+      item.batch.toLowerCase().includes(q) ||
+      extra.includes(q)
     );
   });
 
@@ -317,8 +376,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Persistence Warning or Backend Status */}
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         {!data.persistenceConfigured ? (
           <div className="flex items-start gap-3 rounded-xl border border-amber-500/45 bg-amber-500/10 p-4 text-sm text-amber-950 dark:text-amber-200">
             <WarningCircle
@@ -332,13 +390,9 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               </p>
               <p className="mt-1 text-xs leading-relaxed">
                 In Vercel Dashboard, open your project -&gt;{" "}
-                <strong>Storage / Marketplace</strong> and connect either{" "}
-                <strong>Neon Postgres</strong> (sets{" "}
-                <code className="font-mono">DATABASE_URL</code>) or{" "}
-                <strong>Upstash Redis</strong> (sets{" "}
-                <code className="font-mono">UPSTASH_REDIS_REST_URL</code> &amp;{" "}
-                <code className="font-mono">UPSTASH_REDIS_REST_TOKEN</code>),
-                then redeploy so Admin Portal edits save permanently.
+                <strong>Storage / Marketplace</strong> and connect Vercel Blob,
+                Neon Postgres, or Upstash Redis, then redeploy so Admin Portal
+                edits save permanently.
               </p>
             </div>
           </div>
@@ -351,13 +405,48 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               </span>
             </div>
             <span className="font-mono text-zinc-500 dark:text-zinc-400">
-              {data.rangers.length} Rangers active - Changes sync immediately to
-              /
+              {data.rangers.length} Rangers, {data.buiras.length} Buiras -
+              Changes sync immediately to /
             </span>
           </div>
         )}
 
-        {/* Toast Feedback */}
+        {/* Category Switcher */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("ranger");
+              setConfirmDeleteId(null);
+              setSearchQuery("");
+            }}
+            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
+              activeTab === "ranger"
+                ? "bg-amber-500 text-zinc-950"
+                : "border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300"
+            }`}
+          >
+            <Crown size={16} weight="bold" />
+            <span>Ranger of the Month ({data.rangers.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("buira");
+              setConfirmDeleteId(null);
+              setSearchQuery("");
+            }}
+            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
+              activeTab === "buira"
+                ? "bg-amber-500 text-zinc-950"
+                : "border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300"
+            }`}
+          >
+            <Medal size={16} weight="bold" />
+            <span>Buira of the Month ({data.buiras.length})</span>
+          </button>
+        </div>
+
         {statusMessage ? (
           <div
             role="status"
@@ -387,31 +476,33 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         ) : null}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left Column: Add Ranger + Cycle Settings */}
           <div className="space-y-6 lg:col-span-4">
-            {/* Add Ranger Card */}
             <section className="rounded-xl border border-zinc-900/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-900/80">
               <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-zinc-950 dark:text-zinc-50">
-                Add Ranger
+                Add {singularLabel}
               </h2>
               <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                Add a new Pixels Club member to the Ranger of the Month roster.
+                {isBuira
+                  ? "Add a Buira of the Month nominee or winner to the live section."
+                  : "Add a new Pixels Club member to the Ranger of the Month roster."}
               </p>
 
-              <form onSubmit={handleAddRanger} className="mt-5 space-y-4">
+              <form onSubmit={handleAddEntry} className="mt-5 space-y-4">
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="ranger-name"
+                    htmlFor="entry-name"
                     className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
                   >
                     Full Name
                   </label>
                   <input
-                    id="ranger-name"
+                    id="entry-name"
                     required
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    placeholder="e.g. Debashis Saha"
+                    placeholder={
+                      isBuira ? "e.g. Sourav Debnath" : "e.g. Debashis Saha"
+                    }
                     className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                 </div>
@@ -419,13 +510,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label
-                      htmlFor="ranger-wing"
+                      htmlFor="entry-wing"
                       className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
                     >
                       Club Wing
                     </label>
                     <select
-                      id="ranger-wing"
+                      id="entry-wing"
                       value={newWing}
                       onChange={(e) => setNewWing(e.target.value)}
                       className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
@@ -440,68 +531,71 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
 
                   <div className="space-y-1.5">
                     <label
-                      htmlFor="ranger-batch"
+                      htmlFor="entry-batch"
                       className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
                     >
                       Batch (Optional)
                     </label>
                     <input
-                      id="ranger-batch"
+                      id="entry-batch"
                       value={newBatch}
                       onChange={(e) => setNewBatch(e.target.value)}
-                      placeholder="e.g. 2027"
+                      placeholder="e.g. 2026"
                       className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="ranger-points"
-                      className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
-                    >
-                      Starting Points
-                    </label>
-                    <input
-                      id="ranger-points"
-                      type="number"
-                      min={0}
-                      value={newPoints}
-                      onChange={(e) => setNewPoints(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 font-mono text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
-                    />
-                  </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="entry-points"
+                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  >
+                    Starting Points
+                  </label>
+                  <input
+                    id="entry-points"
+                    type="number"
+                    min={0}
+                    value={newPoints}
+                    onChange={(e) => setNewPoints(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 font-mono text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                  />
+                </div>
 
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="ranger-reason"
-                      className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
-                    >
-                      Note (Optional)
-                    </label>
-                    <input
-                      id="ranger-reason"
-                      value={newReason}
-                      onChange={(e) => setNewReason(e.target.value)}
-                      placeholder="Initial award"
-                      className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
-                    />
-                  </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="entry-note"
+                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  >
+                    {isBuira ? "Citation / Moment Note" : "Note (Optional)"}
+                  </label>
+                  <input
+                    id="entry-note"
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    placeholder={
+                      isBuira
+                        ? "e.g. 48-hour aftermovie edit marathon"
+                        : "Initial award note"
+                    }
+                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                  />
                 </div>
 
                 <button
                   type="submit"
-                  disabled={addingRanger}
+                  disabled={addingEntry}
                   className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-amber-500 px-4 text-sm font-semibold text-zinc-950 transition-[transform,background-color] duration-150 ease-out hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50"
                 >
                   <Plus size={16} weight="bold" />
-                  <span>{addingRanger ? "Adding..." : "Add Ranger"}</span>
+                  <span>
+                    {addingEntry ? "Adding..." : `Add ${singularLabel}`}
+                  </span>
                 </button>
               </form>
             </section>
 
-            {/* Cycle Config Card */}
             <section className="rounded-xl border border-zinc-900/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-900/80">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal
@@ -535,13 +629,29 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     htmlFor="cycle-subtitle"
                     className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
                   >
-                    Leaderboard Subtitle
+                    Ranger Section Subtitle
                   </label>
                   <textarea
                     id="cycle-subtitle"
-                    rows={3}
+                    rows={2}
                     value={cycleSubtitle}
                     onChange={(e) => setCycleSubtitle(e.target.value)}
+                    className="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="buira-subtitle"
+                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  >
+                    Buira Section Subtitle
+                  </label>
+                  <textarea
+                    id="buira-subtitle"
+                    rows={2}
+                    value={buiraSubtitle}
+                    onChange={(e) => setBuiraSubtitle(e.target.value)}
                     className="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                 </div>
@@ -562,12 +672,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                       onClick={() => setConfirmReset(true)}
                       className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border border-red-500/30 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
                     >
-                      Start New Month (Reset Points to 0)
+                      Start New Month (Reset All Points to 0)
                     </button>
                   ) : (
                     <div className="space-y-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3">
                       <p className="text-xs font-medium text-red-700 dark:text-red-300">
-                        Reset all Rangers&apos; points to 0 for a new month?
+                        Reset all Rangers and Buiras to 0 points for a new
+                        month?
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -593,13 +704,12 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
             </section>
           </div>
 
-          {/* Right Column: Manage Points & Roster */}
           <div className="space-y-5 lg:col-span-8">
             <section className="rounded-xl border border-zinc-900/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-900/80">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-zinc-950 dark:text-zinc-50">
-                    Manage Points &amp; Roster
+                    Manage {pluralLabel} &amp; Points
                   </h2>
                   <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                     Updates apply immediately to the live public leaderboard.
@@ -614,14 +724,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter Rangers..."
-                    aria-label="Filter Rangers"
+                    placeholder={`Filter ${pluralLabel}...`}
+                    aria-label={`Filter ${pluralLabel}`}
                     className="h-9 w-full rounded-lg border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                 </div>
               </div>
 
-              {/* Shared Reason Input for Quick Awards */}
               <div className="mt-5 space-y-1.5 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/10 dark:bg-zinc-950/60">
                 <label
                   htmlFor="award-reason"
@@ -633,26 +742,30 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   id="award-reason"
                   value={awardReason}
                   onChange={(e) => setAwardReason(e.target.value)}
-                  placeholder="e.g. Moksha Event Coverage, Workshop Poster Design"
+                  placeholder={
+                    isBuira
+                      ? "e.g. Iconic Fest Overnight Edit, Club Room Mentor"
+                      : "e.g. Moksha Event Coverage, Workshop Poster Design"
+                  }
                   className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
-              {/* Roster List */}
               <div className="mt-5 space-y-3">
-                {filteredRangers.length === 0 ? (
+                {filteredEntries.length === 0 ? (
                   <p className="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                    No Rangers match your filter. Add a Ranger using the form.
+                    No {pluralLabel} match your filter. Add one using the form.
                   </p>
                 ) : (
-                  filteredRangers.map((ranger, idx) => {
-                    const isBusy = busyId === ranger.id;
-                    const customDelta = customDeltaById[ranger.id] ?? "";
-                    const isConfirmingDelete = confirmDeleteId === ranger.id;
+                  filteredEntries.map((entry, idx) => {
+                    const isBusy = busyId === entry.id;
+                    const customDelta = customDeltaById[entry.id] ?? "";
+                    const isConfirmingDelete = confirmDeleteId === entry.id;
+                    const buiraNote = "note" in entry ? entry.note : "";
 
                     return (
                       <div
-                        key={ranger.id}
+                        key={entry.id}
                         className="rounded-xl border border-zinc-200/90 bg-zinc-50/60 p-4 dark:border-white/10 dark:bg-zinc-950/50"
                       >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -662,19 +775,24 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                 #{idx + 1}
                               </span>
                               <p className="truncate font-[family-name:var(--font-display)] text-base font-bold text-zinc-950 dark:text-zinc-50">
-                                {ranger.name}
+                                {entry.name}
                               </p>
                             </div>
                             <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                              {ranger.wing}
-                              {ranger.batch ? ` - Batch ${ranger.batch}` : ""} -
-                              Updated {formatRelativeTime(ranger.updatedAt)}
+                              {entry.wing}
+                              {entry.batch ? ` - Batch ${entry.batch}` : ""} -
+                              Updated {formatRelativeTime(entry.updatedAt)}
                             </p>
+                            {buiraNote ? (
+                              <p className="mt-1 text-xs text-zinc-700 dark:text-zinc-300">
+                                {buiraNote}
+                              </p>
+                            ) : null}
                           </div>
 
                           <div className="flex items-center justify-between gap-3 sm:justify-end">
                             <span className="font-mono text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
-                              {ranger.points}{" "}
+                              {entry.points}{" "}
                               <span className="text-xs font-medium text-zinc-500">
                                 pts
                               </span>
@@ -683,8 +801,20 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => openEditModal(ranger)}
-                                aria-label={`Edit ${ranger.name}`}
+                                onClick={() =>
+                                  openEditModal(
+                                    isBuira
+                                      ? {
+                                          kind: "buira",
+                                          item: entry as BuiraEntry,
+                                        }
+                                      : {
+                                          kind: "ranger",
+                                          item: entry as Ranger,
+                                        }
+                                  )
+                                }
+                                aria-label={`Edit ${entry.name}`}
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:border-amber-500/60 hover:text-zinc-950 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-white"
                               >
                                 <PencilSimple size={15} weight="bold" />
@@ -693,8 +823,8 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                               {!isConfirmingDelete ? (
                                 <button
                                   type="button"
-                                  onClick={() => setConfirmDeleteId(ranger.id)}
-                                  aria-label={`Remove ${ranger.name}`}
+                                  onClick={() => setConfirmDeleteId(entry.id)}
+                                  aria-label={`Remove ${entry.name}`}
                                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:border-red-500/50 hover:text-red-600 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-red-400"
                                 >
                                   <Trash size={15} weight="bold" />
@@ -705,7 +835,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() =>
-                                      void handleDeleteRanger(ranger.id)
+                                      void handleDeleteEntry(entry.id)
                                     }
                                     className="h-8 rounded-lg bg-red-600 px-2.5 text-xs font-semibold text-white hover:bg-red-500"
                                   >
@@ -724,7 +854,6 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                           </div>
                         </div>
 
-                        {/* Quick Point Action Row */}
                         <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-3 dark:border-white/10">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {QUICK_DELTAS.map((delta) => (
@@ -733,7 +862,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() =>
-                                  void handleAdjustPoints(ranger, delta)
+                                  void handleAdjustPoints(entry, delta)
                                 }
                                 className={`h-8 rounded-lg px-2.5 font-mono text-xs font-semibold tabular-nums transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] disabled:opacity-50 ${
                                   delta > 0
@@ -751,7 +880,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                               e.preventDefault();
                               const val = Number(customDelta);
                               if (Number.isFinite(val) && val !== 0) {
-                                void handleAdjustPoints(ranger, val);
+                                void handleAdjustPoints(entry, val);
                               }
                             }}
                             className="ml-auto flex items-center gap-1.5"
@@ -762,11 +891,11 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                               onChange={(e) =>
                                 setCustomDeltaById((prev) => ({
                                   ...prev,
-                                  [ranger.id]: e.target.value,
+                                  [entry.id]: e.target.value,
                                 }))
                               }
                               placeholder="+/- pts"
-                              aria-label={`Custom point delta for ${ranger.name}`}
+                              aria-label={`Custom point delta for ${entry.name}`}
                               className="h-8 w-24 rounded-lg border border-zinc-300 bg-white px-2.5 font-mono text-xs text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
                             />
                             <button
@@ -792,26 +921,25 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         </div>
       </main>
 
-      {/* Edit Ranger Modal */}
-      {editingRanger ? (
+      {editingEntry ? (
         <div
-          onClick={() => setEditingRanger(null)}
+          onClick={() => setEditingEntry(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label={`Edit ${editingRanger.name}`}
+            aria-label={`Edit ${editingEntry.item.name}`}
             className="w-full max-w-md rounded-xl border border-zinc-900/15 bg-white p-6 shadow-xl dark:border-white/15 dark:bg-zinc-900"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-zinc-950 dark:text-zinc-50">
-                Edit Ranger
+                Edit {editingEntry.kind === "buira" ? "Buira" : "Ranger"}
               </h3>
               <button
                 type="button"
-                onClick={() => setEditingRanger(null)}
+                onClick={() => setEditingEntry(null)}
                 aria-label="Close edit dialog"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 dark:border-white/10 dark:text-zinc-400"
               >
@@ -894,16 +1022,18 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
 
               <div className="space-y-1.5">
                 <label
-                  htmlFor="edit-reason"
+                  htmlFor="edit-note"
                   className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
                 >
-                  Update Note (Optional)
+                  {editingEntry.kind === "buira"
+                    ? "Citation / Moment Note"
+                    : "Update Note (Optional)"}
                 </label>
                 <input
-                  id="edit-reason"
-                  value={editReason}
-                  onChange={(e) => setEditReason(e.target.value)}
-                  placeholder="Reason if points changed"
+                  id="edit-note"
+                  value={editNote}
+                  onChange={(e) => setEditNote(e.target.value)}
+                  placeholder="Reason or citation"
                   className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
@@ -911,14 +1041,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setEditingRanger(null)}
+                  onClick={() => setEditingEntry(null)}
                   className="h-10 flex-1 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-700 dark:border-white/15 dark:bg-zinc-800 dark:text-zinc-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={busyId === editingRanger.id}
+                  disabled={busyId === editingEntry.item.id}
                   className="h-10 flex-1 rounded-lg bg-amber-500 text-sm font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
                 >
                   Save Changes

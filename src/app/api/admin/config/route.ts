@@ -26,12 +26,17 @@ export async function PATCH(request: Request) {
     typeof body.subtitle === "string"
       ? body.subtitle.trim().slice(0, 220)
       : undefined;
+  const buiraSubtitle =
+    typeof body.buiraSubtitle === "string"
+      ? body.buiraSubtitle.trim().slice(0, 220)
+      : undefined;
   const resetAllPoints = body.resetAllPoints === true;
 
   try {
     const snapshot = await updateLeaderboardConfig({
       cycleTitle,
       subtitle,
+      buiraSubtitle,
       resetAllPoints,
     });
     revalidatePath("/");

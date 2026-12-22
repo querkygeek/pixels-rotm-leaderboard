@@ -1,4 +1,42 @@
-import type { PersistedState } from "./types";
+import type { BuiraEntry, PersistedState } from "./types";
+
+export function createInitialBuiras(): BuiraEntry[] {
+  const h = (hoursAgo: number) =>
+    new Date(Date.now() - hoursAgo * 3600 * 1000).toISOString();
+
+  return [
+    {
+      id: "bui-sourav",
+      name: "Sourav Debnath",
+      wing: "Photography",
+      batch: "2025",
+      points: 260,
+      note: "Always first on campus with two DSLRs and zero sleep during fests",
+      createdAt: h(120),
+      updatedAt: h(4),
+    },
+    {
+      id: "bui-subham",
+      name: "Subham Roy",
+      wing: "Video & Editing",
+      batch: "2025",
+      points: 215,
+      note: "Survived 48-hour aftermovie render marathons in the club room",
+      createdAt: h(120),
+      updatedAt: h(10),
+    },
+    {
+      id: "bui-ritika",
+      name: "Ritika Sen",
+      wing: "Design",
+      batch: "2026",
+      points: 175,
+      note: "Reviewed 40 poster drafts before midnight without missing a detail",
+      createdAt: h(96),
+      updatedAt: h(16),
+    },
+  ];
+}
 
 export function createInitialState(): PersistedState {
   const now = new Date().toISOString();
@@ -11,6 +49,8 @@ export function createInitialState(): PersistedState {
       cycleTitle: "December 2026",
       subtitle:
         "Recognizing standout photography, visual design, editing, and field coverage across Pixels Club, NIT Agartala.",
+      buiraSubtitle:
+        "Celebrating the legendary seniors, tireless veterans, and iconic Pixels moments of the month.",
       updatedAt: now,
     },
     rangers: [
@@ -69,6 +109,7 @@ export function createInitialState(): PersistedState {
         updatedAt: h(28),
       },
     ],
+    buiras: createInitialBuiras(),
     logs: [
       {
         id: "log-1",
