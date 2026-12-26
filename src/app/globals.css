@@ -78,8 +78,30 @@ body {
     0 12px 30px rgba(0, 0, 0, 0.3);
 }
 
+@keyframes pixels-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.pixels-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pixels-marquee 32s linear infinite;
+}
+
+.pixels-marquee-wrap:hover .pixels-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .pixels-marquee-track {
+    animation: none;
   }
 }

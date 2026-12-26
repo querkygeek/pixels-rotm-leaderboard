@@ -70,6 +70,10 @@ function normalizeLoadedState(raw: PersistedState): PersistedState {
     rangers: Array.isArray(raw.rangers) ? raw.rangers : [],
     buiras: Array.isArray(raw.buiras) ? raw.buiras : createInitialBuiras(),
     logs: Array.isArray(raw.logs) ? raw.logs : [],
+    cheers:
+      raw.cheers && typeof raw.cheers === "object"
+        ? raw.cheers
+        : {},
   };
 }
 
@@ -82,6 +86,7 @@ function buildSnapshot(
     rangers: sortByScore(state.rangers),
     buiras: sortByScore(state.buiras ?? []),
     logs: state.logs.slice(0, MAX_LOGS),
+    cheers: state.cheers ?? {},
     storageBackend: backend,
     persistenceConfigured: backend !== "memory-readonly",
   };
@@ -443,10 +448,14 @@ export async function deleteRanger(
   const exists = state.rangers.some((r) => r.id === id);
   if (!exists) return null;
 
+  const nextCheers = { ...(state.cheers ?? {}) };
+  delete nextCheers[id];
+
   const nextState: PersistedState = {
     ...state,
     rangers: state.rangers.filter((r) => r.id !== id),
     logs: state.logs.filter((l) => l.rangerId !== id),
+    cheers: nextCheers,
   };
 
   const backend = await writePersistedState(nextState);
@@ -637,10 +646,14 @@ export async function deleteBuira(
   const currentBuiras = state.buiras ?? [];
   if (!currentBuiras.some((b) => b.id === id)) return null;
 
+  const nextCheers = { ...(state.cheers ?? {}) };
+  delete nextCheers[id];
+
   const nextState: PersistedState = {
     ...state,
     buiras: currentBuiras.filter((b) => b.id !== id),
     logs: state.logs.filter((l) => l.rangerId !== id),
+    cheers: nextCheers,
   };
 
   const backend = await writePersistedState(nextState);
@@ -669,6 +682,7 @@ export async function updateLeaderboardConfig(input: {
   let nextRangers = state.rangers;
   let nextBuiras = state.buiras ?? [];
   let nextLogs = state.logs;
+  let nextCheers = state.cheers ?? {};
 
   if (input.resetAllPoints) {
     nextRangers = state.rangers.map((r) => ({
@@ -681,6 +695,7 @@ export async function updateLeaderboardConfig(input: {
       points: 0,
       updatedAt: now,
     }));
+    nextCheers = {};
     nextLogs = [
       {
         id: `log-${randomUUID().slice(0, 8)}`,
@@ -699,8 +714,96 @@ export async function updateLeaderboardConfig(input: {
     rangers: nextRangers,
     buiras: nextBuiras,
     logs: nextLogs,
+    cheers: nextCheers,
   };
 
   const backend = await writePersistedState(nextState);
   return buildSnapshot(nextState, backend);
+}
+
+export async function bulkAdjustRangers(input: {
+  ids: string[];
+  delta: number;
+  reason?: string;
+}): Promise<{ updatedCount: number; snapshot: LeaderboardSnapshot }> {
+  const { state } = await readPersistedState();
+  const idSet = new Set(input.ids);
+  const now = new Date().toISOString();
+  const cleanDelta = Math.round(input.delta);
+  const cleanReason =
+    input.reason?.trim() ||
+    (cleanDelta >= 0
+      ? "Bulk Event Drop awarded by Admin"
+      : "Bulk adjustment by Admin");
+
+  const newLogs: PointLog[] = [];
+  let updatedCount = 0;
+
+  const nextRangers = state.rangers.map((ranger) => {
+    if (!idSet.has(ranger.id)) return ranger;
+    const nextPoints = Math.max(0, ranger.points + cleanDelta);
+    const actualDelta = nextPoints - ranger.points;
+    updatedCount += 1;
+    newLogs.push({
+      id: `log-${randomUUID().slice(0, 8)}`,
+      category: "ranger",
+      rangerId: ranger.id,
+      rangerName: ranger.name,
+      delta: actualDelta,
+      reason: cleanReason,
+      createdAt: now,
+    });
+    return {
+      ...ranger,
+      points: nextPoints,
+      updatedAt: now,
+    };
+  });
+
+  if (updatedCount === 0) {
+    return {
+      updatedCount: 0,
+      snapshot: buildSnapshot(state, detectBackend()),
+    };
+  }
+
+  const nextState: PersistedState = {
+    ...state,
+    rangers: nextRangers,
+    logs: [...newLogs, ...state.logs],
+  };
+
+  const backend = await writePersistedState(nextState);
+  return {
+    updatedCount,
+    snapshot: buildSnapshot(nextState, backend),
+  };
+}
+
+export async function addCheerToEntry(id: string): Promise<{
+  id: string;
+  count: number;
+  cheers: Record<string, number>;
+  persisted: boolean;
+} | null> {
+  const { state, backend } = await readPersistedState();
+  const exists =
+    state.rangers.some((r) => r.id === id) ||
+    (state.buiras ?? []).some((b) => b.id === id);
+  if (!exists) return null;
+
+  const nextCheers = { ...(state.cheers ?? {}) };
+  const nextCount = (nextCheers[id] ?? 0) + 1;
+  nextCheers[id] = nextCount;
+
+  if (backend === "memory-readonly") {
+    return { id, count: nextCount, cheers: nextCheers, persisted: false };
+  }
+
+  const nextState: PersistedState = {
+    ...state,
+    cheers: nextCheers,
+  };
+  await writePersistedState(nextState);
+  return { id, count: nextCount, cheers: nextCheers, persisted: true };
 }

@@ -13,19 +13,30 @@ import {
   ArrowsClockwise,
   ArrowsLeftRight,
   Crown,
+  Heart,
   Lightning,
   MagnifyingGlass,
   Medal,
+  MonitorPlay,
+  Sliders,
   Sparkle,
   Trophy,
 } from "@phosphor-icons/react";
+import { computeEntryBadges } from "@/lib/badges";
 import { formatRelativeTime, getInitials } from "@/lib/format";
 import type { LeaderboardSnapshot } from "@/lib/types";
 import {
   CollectorCardModal,
   type SelectedShowcaseEntry,
 } from "./CollectorCardModal";
+import { CommandPalette } from "./CommandPalette";
+import { PixelsWrappedModal } from "./PixelsWrappedModal";
+import { RaceTrajectoryChart } from "./RaceTrajectoryChart";
+import { ShutterConfettiBurst } from "./ShutterConfettiBurst";
+import { TvStageMode } from "./TvStageMode";
 import { VersusComparePanel } from "./VersusComparePanel";
+import { WhatIfSimulatorModal } from "./WhatIfSimulatorModal";
+import { WingWarSection } from "./WingWarSection";
 
 interface LeaderboardClientProps {
   initialData: LeaderboardSnapshot;
@@ -62,6 +73,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     useState<SelectedShowcaseEntry | null>(null);
   const [dismissedUrlCard, setDismissedUrlCard] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [simulatorOpen, setSimulatorOpen] = useState(false);
+  const [wrappedOpen, setWrappedOpen] = useState(false);
+  const [tvOpen, setTvOpen] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
   const shouldReduceMotion = useReducedMotion();
   const urlCardId = useSyncExternalStore(
     subscribeLocation,
@@ -103,6 +119,66 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
       window.removeEventListener("focus", handleFocus);
     };
   }, [refreshLeaderboard]);
+
+  const triggerCelebrate = useCallback(() => {
+    setBurstKey((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    let secretBuffer = "";
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key.length === 1) {
+        secretBuffer = (secretBuffer + e.key.toLowerCase()).slice(-8);
+        if (secretBuffer.endsWith("gold") || secretBuffer.endsWith("pixels")) {
+          secretBuffer = "";
+          triggerCelebrate();
+        }
+      }
+    }
+    function onOpenCommand() {
+      setCommandOpen(true);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pixels-open-command", onOpenCommand);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pixels-open-command", onOpenCommand);
+    };
+  }, [triggerCelebrate]);
+
+  const handleCheer = useCallback(async (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      cheers: {
+        ...(prev.cheers ?? {}),
+        [id]: ((prev.cheers ?? {})[id] ?? 0) + 1,
+      },
+    }));
+    try {
+      const res = await fetch("/api/cheers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) return;
+      const payload = (await res.json()) as {
+        cheers?: Record<string, number>;
+      };
+      if (payload.cheers) {
+        setData((prev) => ({ ...prev, cheers: payload.cheers! }));
+      }
+    } catch {
+      // keep optimistic cheer count on transient network issue
+    }
+  }, []);
 
   const wings = useMemo(() => {
     const set = new Set<string>(data.rangers.map((r) => r.wing));
@@ -242,6 +318,42 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     <span>Buira of the Month</span>
                   </a>
                 </div>
+
+                {/* Crazy Features Quick-Launch Bar */}
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWrappedOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-[#FBC59F] backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <Sparkle size={13} weight="fill" />
+                    <span>Pixels Wrapped</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSimulatorOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <Sliders size={13} weight="bold" />
+                    <span>Rank Simulator</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTvOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <MonitorPlay size={13} weight="bold" />
+                    <span>TV Stage</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={triggerCelebrate}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <Crown size={13} weight="fill" className="text-[#FBC59F]" />
+                    <span>Celebrate #1</span>
+                  </button>
+                </div>
               </div>
 
               {/* Floating White Spotlight Card (Passionfroot signature) */}
@@ -348,7 +460,41 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
               value={leadingBuira ? leadingBuira.name.split(" ")[0] : "Open"}
             />
           </div>
+
+          {/* Live Pulse Ticker */}
+          {data.logs.length > 0 ? (
+            <div className="pixels-marquee-wrap mt-4 overflow-hidden rounded-2xl border border-[#EAE3D8] bg-white py-2.5 shadow-sm dark:border-white/10 dark:bg-[#1E1B2C]">
+              <div className="pixels-marquee-track items-center gap-8 px-4">
+                {[...data.logs.slice(0, 8), ...data.logs.slice(0, 8)].map(
+                  (log, idx) => (
+                    <span
+                      key={`${log.id}-${idx}`}
+                      className="inline-flex shrink-0 items-center gap-2 text-xs text-[#4A453E] dark:text-[#D4CEC4]"
+                    >
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF7EF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <Lightning size={10} weight="fill" />
+                        {log.delta >= 0 ? `+${log.delta}` : log.delta}
+                      </span>
+                      <span className="font-bold text-[#1F1D1A] dark:text-white">
+                        {log.rangerName}
+                      </span>
+                      <span className="text-[#7C756B] dark:text-[#9890A6]">
+                        · {log.reason}
+                      </span>
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+          ) : null}
         </section>
+
+        {/* Inter-Wing Championship War */}
+        <WingWarSection
+          rangers={data.rangers}
+          selectedWing={selectedWing}
+          onSelectWing={setSelectedWing}
+        />
 
         {/* Top 3 Podium */}
         {topThree.length > 0 ? (
@@ -455,6 +601,9 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
             </div>
           </section>
         ) : null}
+
+        {/* Top 5 Points Race Chart */}
+        <RaceTrajectoryChart rangers={rankedRangers} logs={data.logs} />
 
         {/* Full Standings Card Container (Passionfroot Analytics Table style) */}
         <section id="standings" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -563,74 +712,114 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
               ) : (
                 filteredRangers.map((ranger) => {
                   const isFirst = ranger.rank === 1;
+                  const cheersCount = (data.cheers ?? {})[ranger.id] ?? 0;
+                  const badges = computeEntryBadges({
+                    id: ranger.id,
+                    rank: ranger.rank,
+                    points: ranger.points,
+                    updatedAt: ranger.updatedAt,
+                    logs: data.logs,
+                    cheersCount,
+                    kind: "ranger",
+                  }).slice(0, 2);
+
                   return (
-                    <motion.button
+                    <motion.div
                       key={ranger.id}
-                      type="button"
                       layout={!shouldReduceMotion}
                       transition={SPRING_TRANSITION}
-                      onClick={() =>
-                        setSelectedEntry({
-                          kind: "ranger",
-                          item: ranger,
-                          rank: ranger.rank,
-                        })
-                      }
-                      className={`flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-left transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.99] sm:px-5 ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 transition-[border-color,background-color] duration-150 ease-out sm:px-4 ${
                         isFirst
                           ? "border-[#F4C4AD] bg-[#FFF8F3] dark:border-[#E55B3C]/40 dark:bg-[#271F2C]"
                           : "border-[#EFE9DF] bg-[#FDFBF7] hover:border-[#D9CFC1] hover:bg-white dark:border-white/10 dark:bg-[#171424] dark:hover:border-white/20"
                       }`}
                     >
-                      <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-                        <span
-                          className={`inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums ${
-                            isFirst
-                              ? "bg-[#E55B3C] text-white"
-                              : ranger.rank <= 3
-                                ? "bg-[#EFEAFD] text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]"
-                                : "bg-[#EFE9DF] text-[#615A52] dark:bg-white/10 dark:text-[#B8B0C4]"
-                          }`}
-                        >
-                          #{ranger.rank}
-                        </span>
-
-                        <RangerAvatar
-                          name={ranger.name}
-                          avatarUrl={ranger.avatarUrl}
-                          size="sm"
-                          tone={isFirst ? "coral" : "neutral"}
-                        />
-
-                        <div className="min-w-0">
-                          <p className="truncate text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
-                            {ranger.name}
-                          </p>
-                          <p className="truncate text-xs text-[#615A52] dark:text-[#B8B0C4]">
-                            {ranger.wing}
-                            {ranger.batch ? ` - Batch ${ranger.batch}` : ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-4">
-                        <span className="hidden font-mono text-xs text-[#7C756B] dark:text-[#9890A6] sm:inline">
-                          {formatRelativeTime(ranger.updatedAt)}
-                        </span>
-                        <span
-                          className={`min-w-[84px] text-right font-mono text-lg font-bold tabular-nums ${
-                            isFirst
-                              ? "text-[#E55B3C] dark:text-[#F27A5E]"
-                              : "text-[#1F1D1A] dark:text-[#F8F5EF]"
-                          }`}
-                        >
-                          {ranger.points}{" "}
-                          <span className="text-xs font-medium text-[#7C756B] dark:text-[#9890A6]">
-                            pts
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedEntry({
+                            kind: "ranger",
+                            item: ranger,
+                            rank: ranger.rank,
+                          })
+                        }
+                        className="flex min-w-0 flex-1 items-center justify-between gap-3 py-1 text-left focus:outline-none"
+                      >
+                        <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+                          <span
+                            className={`inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums ${
+                              isFirst
+                                ? "bg-[#E55B3C] text-white"
+                                : ranger.rank <= 3
+                                  ? "bg-[#EFEAFD] text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]"
+                                  : "bg-[#EFE9DF] text-[#615A52] dark:bg-white/10 dark:text-[#B8B0C4]"
+                            }`}
+                          >
+                            #{ranger.rank}
                           </span>
-                        </span>
-                      </div>
-                    </motion.button>
+
+                          <RangerAvatar
+                            name={ranger.name}
+                            avatarUrl={ranger.avatarUrl}
+                            size="sm"
+                            tone={isFirst ? "coral" : "neutral"}
+                          />
+
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="truncate text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+                                {ranger.name}
+                              </p>
+                              {badges.map((badge) => (
+                                <span
+                                  key={badge.id}
+                                  title={badge.description}
+                                  className="hidden rounded-full border border-[#E6DFD3] bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] sm:inline-flex"
+                                >
+                                  {badge.label}
+                                </span>
+                              ))}
+                            </div>
+                            <p className="truncate text-xs text-[#615A52] dark:text-[#B8B0C4]">
+                              {ranger.wing}
+                              {ranger.batch ? ` - Batch ${ranger.batch}` : ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className="hidden font-mono text-xs text-[#7C756B] dark:text-[#9890A6] md:inline">
+                            {formatRelativeTime(ranger.updatedAt)}
+                          </span>
+                          <span
+                            className={`min-w-[74px] text-right font-mono text-lg font-bold tabular-nums ${
+                              isFirst
+                                ? "text-[#E55B3C] dark:text-[#F27A5E]"
+                                : "text-[#1F1D1A] dark:text-[#F8F5EF]"
+                            }`}
+                          >
+                            {ranger.points}{" "}
+                            <span className="text-xs font-medium text-[#7C756B] dark:text-[#9890A6]">
+                              pts
+                            </span>
+                          </span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleCheer(ranger.id)}
+                        aria-label={`Cheer for ${ranger.name}`}
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#E6DFD3] bg-white px-2.5 font-mono text-xs font-semibold text-[#615A52] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#E55B3C]/60 hover:text-[#E55B3C] active:scale-[0.94] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+                      >
+                        <Heart
+                          size={13}
+                          weight={cheersCount > 0 ? "fill" : "bold"}
+                          className={cheersCount > 0 ? "text-[#E55B3C]" : ""}
+                        />
+                        <span className="tabular-nums">{cheersCount}</span>
+                      </button>
+                    </motion.div>
                   );
                 })
               )}
@@ -886,11 +1075,70 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           entry={effectiveSelectedEntry}
           cycleTitle={data.config.cycleTitle}
           logs={selectedEntryLogs}
+          cheersCount={
+            effectiveSelectedEntry
+              ? ((data.cheers ?? {})[effectiveSelectedEntry.item.id] ?? 0)
+              : 0
+          }
+          onCheer={(id) => void handleCheer(id)}
           onClose={() => {
             setSelectedEntry(null);
             setDismissedUrlCard(true);
           }}
         />
+
+        {/* 10 Crazy Features Overlays */}
+        <CommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          wings={wings}
+          onSelectEntry={(entry) => setSelectedEntry(entry)}
+          onSelectWing={(wing) => setSelectedWing(wing)}
+          onToggleCompare={() => {
+            setCompareOpen((prev) => !prev);
+            document
+              .getElementById("standings")
+              ?.scrollIntoView({ behavior: "smooth" });
+          }}
+          onOpenSimulator={() => setSimulatorOpen(true)}
+          onOpenWrapped={() => setWrappedOpen(true)}
+          onOpenTvMode={() => setTvOpen(true)}
+          onTriggerCelebrate={triggerCelebrate}
+          onRefresh={() => void refreshLeaderboard(true)}
+        />
+
+        <WhatIfSimulatorModal
+          key={simulatorOpen ? "sim-open" : "sim-closed"}
+          open={simulatorOpen}
+          onClose={() => setSimulatorOpen(false)}
+          rangers={rankedRangers}
+        />
+
+        <PixelsWrappedModal
+          key={wrappedOpen ? "wrap-open" : "wrap-closed"}
+          open={wrappedOpen}
+          onClose={() => setWrappedOpen(false)}
+          cycleTitle={data.config.cycleTitle}
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          logs={data.logs}
+          cheers={data.cheers ?? {}}
+        />
+
+        <TvStageMode
+          key={tvOpen ? "tv-open" : "tv-closed"}
+          open={tvOpen}
+          onClose={() => setTvOpen(false)}
+          cycleTitle={data.config.cycleTitle}
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          logs={data.logs}
+          cheers={data.cheers ?? {}}
+        />
+
+        <ShutterConfettiBurst burstKey={burstKey} />
       </div>
     </MotionConfig>
   );

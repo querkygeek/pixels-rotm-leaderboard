@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LockKey } from "@phosphor-icons/react";
+import { LockKey, MagnifyingGlass } from "@phosphor-icons/react";
 import { PixelsBrandMark } from "./PixelsBrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -16,7 +16,7 @@ export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
           </span>
         </div>
 
-        <nav className="flex items-center gap-2 sm:gap-5">
+        <nav className="flex items-center gap-2 sm:gap-4">
           <div className="hidden items-center gap-5 text-sm font-semibold text-[#4A453E] dark:text-[#D4CEC4] md:flex">
             <a
               href="#standings"
@@ -37,6 +37,17 @@ export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
               Activity
             </a>
           </div>
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("pixels-open-command"))
+            }
+            aria-label="Open Spotlight Command Palette (Ctrl+K)"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 font-mono text-xs font-semibold text-[#4A453E] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#D5CCBE] hover:text-[#1F1D1A] active:scale-[0.97] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] dark:hover:text-white"
+          >
+            <MagnifyingGlass size={14} weight="bold" />
+            <span className="hidden sm:inline">⌘K</span>
+          </button>
           <ThemeToggle />
           <Link
             href="/admin"

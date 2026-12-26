@@ -23,6 +23,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { formatExactDate, getInitials } from "@/lib/format";
+import { computeEntryBadges } from "@/lib/badges";
 import type { BuiraEntry, PointLog, Ranger } from "@/lib/types";
 
 export type SelectedShowcaseEntry =
@@ -33,6 +34,8 @@ interface CollectorCardModalProps {
   entry: SelectedShowcaseEntry | null;
   cycleTitle: string;
   logs: PointLog[];
+  cheersCount?: number;
+  onCheer?: (id: string) => void;
   onClose: () => void;
 }
 
@@ -70,6 +73,8 @@ export function CollectorCardModal({
   entry,
   cycleTitle,
   logs,
+  cheersCount = 0,
+  onCheer,
   onClose,
 }: CollectorCardModalProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -124,9 +129,24 @@ export function CollectorCardModal({
   }
 
   function triggerShutterCelebrate() {
+    if (entry && onCheer) {
+      onCheer(entry.item.id);
+    }
     if (shouldReduceMotion) return;
     setSnapCount((c) => c + 1);
   }
+
+  const earnedBadges = entry
+    ? computeEntryBadges({
+        id: entry.item.id,
+        rank: entry.rank,
+        points: entry.item.points,
+        updatedAt: entry.item.updatedAt,
+        logs,
+        cheersCount,
+        kind: entry.kind,
+      })
+    : [];
 
   async function handleDownloadPng() {
     if (!entry || downloading) return;
@@ -534,12 +554,26 @@ export function CollectorCardModal({
                           <button
                             type="button"
                             onClick={triggerShutterCelebrate}
-                            className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-2.5 font-mono text-[11px] font-semibold text-[#4A453E] ring-1 ring-[#E4DDD2] transition-transform active:scale-[0.96]"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 font-mono text-[11px] font-semibold text-[#4A453E] ring-1 ring-[#E4DDD2] transition-transform hover:ring-[#E55B3C]/50 active:scale-[0.96]"
                           >
-                            <Camera size={13} weight="bold" />
-                            <span>Snap</span>
+                            <Camera size={13} weight="bold" className="text-[#E55B3C]" />
+                            <span>Snap {cheersCount > 0 ? `· ${cheersCount}` : ""}</span>
                           </button>
                         </div>
+
+                        {earnedBadges.length > 0 ? (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {earnedBadges.map((b) => (
+                              <span
+                                key={b.id}
+                                title={b.description}
+                                className="rounded-full border border-[#EAE3D8] bg-[#FAF7F2] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4A453E]"
+                              >
+                                {b.label}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
 
                         <p className="mt-3.5 text-xs leading-relaxed text-[#4A453E]">
                           {entry.kind === "buira"

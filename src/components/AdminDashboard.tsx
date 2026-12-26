@@ -8,6 +8,8 @@ import {
   CheckCircle,
   Crown,
   Database,
+  DownloadSimple,
+  Lightning,
   MagnifyingGlass,
   Medal,
   PencilSimple,
@@ -80,6 +82,10 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
   );
   const [savingConfig, setSavingConfig] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [selectedBulkIds, setSelectedBulkIds] = useState<string[]>([]);
+  const [bulkDelta, setBulkDelta] = useState("25");
+  const [bulkReason, setBulkReason] = useState("");
+  const [applyingBulk, setApplyingBulk] = useState(false);
 
   const isBuira = activeTab === "buira";
   const singularLabel = isBuira ? "Buira" : "Ranger";
@@ -318,6 +324,128 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
     } finally {
       setSavingConfig(false);
     }
+  }
+
+  function toggleBulkSelect(id: string) {
+    setSelectedBulkIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  async function handleBulkDrop(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const deltaVal = Number(bulkDelta);
+    if (selectedBulkIds.length === 0 || !Number.isFinite(deltaVal) || deltaVal === 0 || applyingBulk) {
+      return;
+    }
+
+    setApplyingBulk(true);
+    setStatusMessage(null);
+    try {
+      const res = await fetch("/api/admin/rangers/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ids: selectedBulkIds,
+          delta: deltaVal,
+          reason: (bulkReason.trim() || awardReason.trim()) || undefined,
+        }),
+      });
+      const payload = (await res.json()) as {
+        updatedCount?: number;
+        snapshot?: LeaderboardSnapshot;
+        error?: string;
+      };
+      if (!res.ok || !payload.snapshot) {
+        showToast("error", payload.error || "Could not apply bulk drop.");
+        return;
+      }
+      setData(payload.snapshot);
+      setSelectedBulkIds([]);
+      setBulkReason("");
+      showToast(
+        "success",
+        `Bulk drop applied to ${payload.updatedCount ?? 0} Rangers (${deltaVal > 0 ? `+${deltaVal}` : deltaVal} pts each).`
+      );
+    } catch {
+      showToast("error", "Network error during bulk drop.");
+    } finally {
+      setApplyingBulk(false);
+    }
+  }
+
+  function handleExportJson() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pixels-rotm-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleExportCsv() {
+    const escapeCell = (val: unknown) =>
+      `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const lines: string[] = [
+      ["Section", "ID", "Name", "Wing", "Batch", "Points", "Cheers", "UpdatedAt", "NoteOrReason"].map(escapeCell).join(","),
+      ...data.rangers.map((r) =>
+        [
+          "Ranger",
+          r.id,
+          r.name,
+          r.wing,
+          r.batch,
+          r.points,
+          (data.cheers ?? {})[r.id] ?? 0,
+          r.updatedAt,
+          "",
+        ]
+          .map(escapeCell)
+          .join(",")
+      ),
+      ...data.buiras.map((b) =>
+        [
+          "Buira",
+          b.id,
+          b.name,
+          b.wing,
+          b.batch,
+          b.points,
+          (data.cheers ?? {})[b.id] ?? 0,
+          b.updatedAt,
+          b.note,
+        ]
+          .map(escapeCell)
+          .join(",")
+      ),
+      ...data.logs.map((l) =>
+        [
+          "PointLog",
+          l.id,
+          l.rangerName,
+          l.category ?? "ranger",
+          "",
+          l.delta,
+          "",
+          l.createdAt,
+          l.reason,
+        ]
+          .map(escapeCell)
+          .join(",")
+      ),
+    ];
+
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pixels-rotm-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   const activeItems = isBuira ? data.buiras : data.rangers;
@@ -665,6 +793,25 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   Save Cycle Info
                 </button>
 
+                <div className="grid grid-cols-2 gap-2 border-t border-[#EFE9DF] pt-4 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] hover:bg-white dark:border-white/15 dark:bg-[#262238] dark:text-[#F8F5EF]"
+                  >
+                    <DownloadSimple size={14} weight="bold" />
+                    <span>Export CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] hover:bg-white dark:border-white/15 dark:bg-[#262238] dark:text-[#F8F5EF]"
+                  >
+                    <DownloadSimple size={14} weight="bold" />
+                    <span>Backup JSON</span>
+                  </button>
+                </div>
+
                 <div className="border-t border-[#EFE9DF] pt-4 dark:border-white/10">
                   {!confirmReset ? (
                     <button
@@ -751,6 +898,71 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 />
               </div>
 
+              {!isBuira && filteredEntries.length > 0 ? (
+                <div className="mt-4 rounded-2xl border border-[#F4C4AD] bg-[#FFF8F3] p-3.5 dark:border-[#E55B3C]/35 dark:bg-[#251D2A]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#C94426] dark:text-[#F7967D]">
+                      <Lightning size={14} weight="fill" />
+                      <span>
+                        Bulk Event Drop ({selectedBulkIds.length} selected)
+                      </span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedBulkIds(filteredEntries.map((r) => r.id))
+                        }
+                        className="font-mono text-[11px] font-semibold text-[#4A453E] underline-offset-2 hover:underline dark:text-[#D4CEC4]"
+                      >
+                        Select Visible
+                      </button>
+                      {selectedBulkIds.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBulkIds([])}
+                          className="font-mono text-[11px] font-semibold text-[#7C756B] hover:underline"
+                        >
+                          Clear
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                  {selectedBulkIds.length > 0 ? (
+                    <form
+                      onSubmit={handleBulkDrop}
+                      className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center"
+                    >
+                      <input
+                        type="number"
+                        value={bulkDelta}
+                        onChange={(e) => setBulkDelta(e.target.value)}
+                        placeholder="+25"
+                        aria-label="Bulk drop points"
+                        className="h-9 w-full rounded-xl border border-[#E4DDD2] bg-white px-3 font-mono text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF] sm:w-24"
+                      />
+                      <input
+                        type="text"
+                        value={bulkReason}
+                        onChange={(e) => setBulkReason(e.target.value)}
+                        placeholder="Event reason (e.g. Winter Fest Coverage)"
+                        aria-label="Bulk drop reason"
+                        className="h-9 flex-1 rounded-xl border border-[#E4DDD2] bg-white px-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={applyingBulk || Number(bulkDelta) === 0}
+                        className="h-9 whitespace-nowrap rounded-xl bg-[#E55B3C] px-4 text-xs font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-50"
+                      >
+                        {applyingBulk
+                          ? "Applying..."
+                          : `Award ${selectedBulkIds.length} Rangers`}
+                      </button>
+                    </form>
+                  ) : null}
+                </div>
+              ) : null}
+
               <div className="mt-5 space-y-3">
                 {filteredEntries.length === 0 ? (
                   <p className="py-8 text-center text-sm text-[#7C756B] dark:text-[#9890A6]">
@@ -771,6 +983,15 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2.5">
+                              {!isBuira ? (
+                                <input
+                                  type="checkbox"
+                                  checked={selectedBulkIds.includes(entry.id)}
+                                  onChange={() => toggleBulkSelect(entry.id)}
+                                  aria-label={`Select ${entry.name} for bulk drop`}
+                                  className="h-4 w-4 rounded border-[#CFC5B6] accent-[#E55B3C]"
+                                />
+                              ) : null}
                               <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-lg bg-[#EFE9DF] px-1.5 font-mono text-xs font-bold tabular-nums text-[#4A453E] dark:bg-white/10 dark:text-[#E7E1F2]">
                                 #{idx + 1}
                               </span>
