@@ -61,7 +61,7 @@ export function PixelsContactSheet({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <section id="contact-sheet" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>

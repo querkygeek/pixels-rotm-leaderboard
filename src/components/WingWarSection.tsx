@@ -56,7 +56,7 @@ export function WingWarSection({
   if (rangers.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <section id="wing-war" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>

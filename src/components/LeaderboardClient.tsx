@@ -39,7 +39,13 @@ import { DesignStudioDock } from "./DesignStudioDock";
 import { PixelsContactSheet } from "./PixelsContactSheet";
 import { PixelsWrappedModal } from "./PixelsWrappedModal";
 import { RaceTrajectoryChart } from "./RaceTrajectoryChart";
+import { SectionTimelineRail } from "./SectionTimelineRail";
 import { ShutterConfettiBurst } from "./ShutterConfettiBurst";
+import {
+  JaggedCutoutOutline,
+  LiveCycleClock,
+  TornPaperEdge,
+} from "./TornPaperEdge";
 import { TvStageMode } from "./TvStageMode";
 import { VersusComparePanel } from "./VersusComparePanel";
 import { WhatIfSimulatorModal } from "./WhatIfSimulatorModal";
@@ -322,24 +328,28 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   return (
     <MotionConfig reducedMotion="user">
       <DesignAtmosphere />
+      <SectionTimelineRail />
       <div className="flex-1">
-        {/* Passionfroot-inspired Starry Twilight-to-Sunset Hero */}
-        <section className="px-3 pt-4 sm:px-6">
-          <div className="passion-hero-bg mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-12 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:py-16">
+        {/* Passionfroot-inspired Starry Twilight-to-Sunset Hero + Torn Paper Zine Edge */}
+        <section id="hero-spotlight" className="px-3 pt-4 sm:px-6">
+          <div className="passion-hero-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 pb-16 pt-12 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:pb-20 md:pt-16">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2.5">
-                  <Image
-                    src="/images/pixels-mark-white.png"
-                    alt="Pixels Club emblem"
-                    width={22}
-                    height={22}
-                    className="h-[22px] w-[22px] object-contain"
-                    priority
-                  />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FBC59F]">
-                    NIT Agartala - The Photo-Graphics Club
-                  </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex items-center gap-2.5">
+                    <Image
+                      src="/images/pixels-mark-white.png"
+                      alt="Pixels Club emblem"
+                      width={22}
+                      height={22}
+                      className="h-[22px] w-[22px] object-contain"
+                      priority
+                    />
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FBC59F]">
+                      NIT Agartala - The Photo-Graphics Club
+                    </p>
+                  </div>
+                  <LiveCycleClock cycleTitle={data.config.cycleTitle} />
                 </div>
                 <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-[-0.025em] text-white sm:text-5xl lg:text-6xl">
                   Ranger of the Month
@@ -351,9 +361,9 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
                     href="#standings"
-                    className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-white px-5 text-sm font-bold text-[#1F1D1A] shadow-sm transition-[transform,background-color] duration-150 ease-out hover:bg-[#FDFBF7] active:scale-[0.97]"
+                    className="pixels-zine-tag inline-flex h-11 items-center gap-2 whitespace-nowrap bg-[#FA7B0B] px-5 text-sm font-bold text-white shadow-md"
                   >
-                    <Trophy size={17} weight="bold" className="text-[#E55B3C]" />
+                    <Trophy size={17} weight="bold" className="text-white" />
                     <span>Explore Standings</span>
                   </a>
                   <a
@@ -402,8 +412,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 </div>
               </div>
 
-              {/* Floating White Spotlight Card (Passionfroot signature + DSLR Viewfinder Reticles) */}
-              <div className="lg:col-span-5">
+              {/* Floating White Spotlight Card (Passionfroot signature + DSLR Viewfinder Reticles + Zine Cutout) */}
+              <div className="relative lg:col-span-5">
                 {currentLeader ? (
                   <button
                     type="button"
@@ -416,6 +426,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     }
                     className="group relative w-full rounded-2xl border border-[#EAE3D8] bg-white p-6 text-left text-[#1F1D1A] shadow-[0_20px_44px_rgba(18,16,36,0.3)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
                   >
+                    <JaggedCutoutOutline tone="white" />
                     {/* Viewfinder Corner Reticles */}
                     <span className="pointer-events-none absolute left-2.5 top-2.5 h-3 w-3 border-l-2 border-t-2 border-[#E55B3C]/40 transition-all group-hover:left-2 group-hover:top-2 group-hover:border-[#E55B3C]" />
                     <span className="pointer-events-none absolute right-2.5 top-2.5 h-3 w-3 border-r-2 border-t-2 border-[#E55B3C]/40 transition-all group-hover:right-2 group-hover:top-2 group-hover:border-[#E55B3C]" />
@@ -496,6 +507,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 )}
               </div>
             </div>
+            {/* Torn-Paper Edge Transition */}
+            <TornPaperEdge className="absolute bottom-0 left-0 right-0 text-[#FDFBF7] dark:text-[#12101A]" />
           </div>
         </section>
 
@@ -925,10 +938,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           </div>
         </section>
 
-        {/* Buira of the Month Section */}
+        {/* Buira of the Month Section (Tactile Zine Paper Backdrop) */}
         <section
           id="buira"
-          className="border-t border-[#EAE3D8] bg-[#F7F3EC] py-14 dark:border-white/10 dark:bg-[#171423]"
+          className="pixels-paper-surface relative border-t border-[#EAE3D8] pb-16 pt-12 dark:border-white/10"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div>
@@ -970,8 +983,9 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         rank: 1,
                       })
                     }
-                    className="passion-card-shadow flex w-full flex-col justify-between rounded-3xl border border-[#E7DFF7] bg-gradient-to-br from-[#F3EEFF] via-white to-[#FFF4EC] p-6 text-left transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/10 dark:from-[#26203B] dark:via-[#1E1B2C] dark:to-[#291F2B] lg:col-span-5"
+                    className="passion-card-shadow relative flex w-full flex-col justify-between rounded-3xl border border-[#E7DFF7] bg-gradient-to-br from-[#F3EEFF] via-white to-[#FFF4EC] p-6 text-left transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/10 dark:from-[#26203B] dark:via-[#1E1B2C] dark:to-[#291F2B] lg:col-span-5"
                   >
+                    <JaggedCutoutOutline tone="coral" />
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1D1A] px-3 py-1 font-mono text-xs font-bold text-white dark:bg-[#E55B3C]">
                         <Medal size={13} weight="fill" />
@@ -1147,9 +1161,56 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           </div>
         </section>
 
+        {/* Asymmetric Tilted Zine Poster Action Deck (End Speciesism inspired) */}
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setSimulatorOpen(true)}
+              className="pixels-poster-tilt-left pixels-paper-surface relative rounded-3xl border-2 border-[#FA7B0B]/70 p-7 text-left shadow-lg"
+            >
+              <JaggedCutoutOutline tone="coral" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FA7B0B] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+                <Sliders size={13} weight="bold" />
+                <span>Interactive Tool</span>
+              </span>
+              <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-tight text-[#1F1D1A] dark:text-white sm:text-3xl">
+                Calculate Your Climb
+              </h3>
+              <p className="mt-2 text-sm text-[#4A453E] dark:text-[#D4CEC4]">
+                Test mission bounties in the What-If Simulator and see exactly
+                how many points it takes to claim #1.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTvOpen(true)}
+              className="pixels-poster-tilt-right relative rounded-3xl border-2 border-[#1F1D1A] bg-[#16132B] p-7 text-left text-white shadow-lg dark:border-white/25"
+            >
+              <JaggedCutoutOutline tone="white" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FBC59F]">
+                <MonitorPlay size={13} weight="bold" />
+                <span>Club Room Broadcast</span>
+              </span>
+              <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
+                Launch Stage Mode
+              </h3>
+              <p className="mt-2 text-sm text-[#E7E1F2]">
+                Project the auto-cycling 4-slide live leaderboard on the NIT
+                Agartala club room TV or fest stage.
+              </p>
+            </button>
+          </div>
+        </section>
+
         {/* Passionfroot-inspired Dusk Atmospheric Footer */}
         <footer className="px-3 pb-3 sm:px-6">
-          <div className="passion-footer-bg mx-auto max-w-6xl rounded-3xl px-6 py-9 text-[#E7E1F2] sm:px-10">
+          <div className="passion-footer-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 pb-9 pt-12 text-[#E7E1F2] sm:px-10">
+            <TornPaperEdge
+              flip
+              className="absolute left-0 right-0 top-0 text-[#FDFBF7] dark:text-[#12101A]"
+            />
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-3.5">
                 <Image
