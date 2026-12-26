@@ -539,6 +539,42 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
           </div>
         )}
 
+        {/* Admin Live Preview Mini-Stats Strip */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="passion-card-shadow rounded-2xl border border-[#EAE3D8] bg-white px-4 py-3 dark:border-white/10 dark:bg-[#1E1B2C]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C756B]">
+              Active Rangers
+            </p>
+            <p className="mt-0.5 font-mono text-xl font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+              {data.rangers.length}
+            </p>
+          </div>
+          <div className="passion-card-shadow rounded-2xl border border-[#EAE3D8] bg-white px-4 py-3 dark:border-white/10 dark:bg-[#1E1B2C]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C756B]">
+              Total Club Pts
+            </p>
+            <p className="mt-0.5 font-mono text-xl font-bold text-[#E55B3C]">
+              {data.rangers.reduce((sum, r) => sum + r.points, 0)}
+            </p>
+          </div>
+          <div className="passion-card-shadow rounded-2xl border border-[#EAE3D8] bg-white px-4 py-3 dark:border-white/10 dark:bg-[#1E1B2C]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C756B]">
+              Club Cheers
+            </p>
+            <p className="mt-0.5 font-mono text-xl font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+              {Object.values(data.cheers ?? {}).reduce((s, c) => s + c, 0)}
+            </p>
+          </div>
+          <div className="passion-card-shadow rounded-2xl border border-[#EAE3D8] bg-white px-4 py-3 dark:border-white/10 dark:bg-[#1E1B2C]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C756B]">
+              Current #1
+            </p>
+            <p className="mt-0.5 truncate font-[family-name:var(--font-display)] text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+              {data.rangers[0]?.name ?? "None"}
+            </p>
+          </div>
+        </div>
+
         {/* Category Switcher */}
         <div className="flex flex-wrap items-center gap-2">
           <button

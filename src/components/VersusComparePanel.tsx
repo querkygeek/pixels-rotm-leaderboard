@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowsLeftRight, Crown, X } from "@phosphor-icons/react";
+import { ArrowsLeftRight, Crown, Shuffle, X } from "@phosphor-icons/react";
+import { computeEntryBadges } from "@/lib/badges";
 import { getInitials } from "@/lib/format";
 import type { PointLog, Ranger } from "@/lib/types";
 
@@ -42,6 +43,37 @@ export function VersusComparePanel({
         ? left
         : right;
   const tasksToCatchUp = diff === 0 ? 0 : Math.ceil((diff + 1) / 25);
+  const totalCombined = Math.max(1, left.points + right.points);
+  const leftPct = Math.round((left.points / totalCombined) * 100);
+  const sameWing = left.wing === right.wing;
+  const leftBadges = computeEntryBadges({
+    id: left.id,
+    rank: left.rank,
+    points: left.points,
+    updatedAt: left.updatedAt,
+    logs,
+  });
+  const rightBadges = computeEntryBadges({
+    id: right.id,
+    rank: right.rank,
+    points: right.points,
+    updatedAt: right.updatedAt,
+    logs,
+  });
+
+  function handleSwap() {
+    setLeftId(right.id);
+    setRightId(left.id);
+  }
+
+  function handleRandomDuel() {
+    if (rangers.length < 2) return;
+    const i = Math.floor(Math.random() * rangers.length);
+    let j = Math.floor(Math.random() * rangers.length);
+    if (j === i) j = (i + 1) % rangers.length;
+    setLeftId(rangers[i].id);
+    setRightId(rangers[j].id);
+  }
 
   return (
     <div className="mt-6 rounded-2xl border border-[#F4C4AD] bg-gradient-to-br from-[#FFF5EE] via-white to-[#F3EEFF] p-5 dark:border-[#E55B3C]/35 dark:from-[#261E2B] dark:via-[#1E1B2C] dark:to-[#232038]">
@@ -51,22 +83,67 @@ export function VersusComparePanel({
             <ArrowsLeftRight size={16} weight="bold" />
           </span>
           <div>
-            <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
-              Head-to-Head Duel
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
+                Head-to-Head Duel
+              </h3>
+              <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#4B3FA3] ring-1 ring-[#E4DDD2] dark:bg-white/10 dark:text-[#C9C2FF] dark:ring-white/10">
+                {sameWing ? "Same-Wing Rivalry" : "Cross-Wing Clash"}
+              </span>
+            </div>
             <p className="text-xs text-[#615A52] dark:text-[#B8B0C4]">
               Compare any two Rangers and see what it takes to flip the rank.
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close compare mode"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-white text-[#615A52] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]"
-        >
-          <X size={14} weight="bold" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleSwap}
+            title="Swap contenders"
+            aria-label="Swap contenders"
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-[#E4DDD2] bg-white px-2.5 font-mono text-[11px] font-semibold text-[#4A453E] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+          >
+            <ArrowsLeftRight size={12} weight="bold" />
+            <span>Swap</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleRandomDuel}
+            title="Random rivalry matchup"
+            aria-label="Random rivalry matchup"
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-[#E4DDD2] bg-white px-2.5 font-mono text-[11px] font-semibold text-[#4A453E] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+          >
+            <Shuffle size={12} weight="bold" />
+            <span>Random</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close compare mode"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-white text-[#615A52] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]"
+          >
+            <X size={14} weight="bold" />
+          </button>
+        </div>
+      </div>
+
+      {/* Animated Tug-of-War Dominance Bar */}
+      <div className="mt-4">
+        <div className="flex justify-between font-mono text-[10px] font-bold text-[#615A52] dark:text-[#B8B0C4]">
+          <span>{left.name.split(" ")[0]} ({leftPct}%)</span>
+          <span>{right.name.split(" ")[0]} ({100 - leftPct}%)</span>
+        </div>
+        <div className="mt-1 flex h-2.5 w-full overflow-hidden rounded-full bg-[#EFE9DF] dark:bg-white/10">
+          <div
+            className="h-full bg-[#E55B3C] transition-all duration-300"
+            style={{ width: `${leftPct}%` }}
+          />
+          <div
+            className="h-full bg-[#4B3FA3] transition-all duration-300"
+            style={{ width: `${100 - leftPct}%` }}
+          />
+        </div>
       </div>
 
       <div className="mt-5 grid grid-cols-1 items-center gap-4 md:grid-cols-11">
@@ -100,7 +177,7 @@ export function VersusComparePanel({
                 {left.name}
               </p>
               <p className="text-xs text-[#615A52] dark:text-[#B8B0C4]">
-                {left.wing} - {leftLogs.length} logged awards
+                {left.wing} - {leftLogs.length} awards · {leftBadges.length} badges
               </p>
             </div>
             <span className="font-mono text-2xl font-bold tabular-nums text-[#E55B3C]">
@@ -146,7 +223,7 @@ export function VersusComparePanel({
                 {right.name}
               </p>
               <p className="text-xs text-[#615A52] dark:text-[#B8B0C4]">
-                {right.wing} - {rightLogs.length} logged awards
+                {right.wing} - {rightLogs.length} awards · {rightBadges.length} badges
               </p>
             </div>
             <span className="font-mono text-2xl font-bold tabular-nums text-[#4B3FA3] dark:text-[#C9C2FF]">

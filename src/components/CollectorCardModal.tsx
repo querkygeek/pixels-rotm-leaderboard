@@ -13,22 +13,69 @@ import {
 } from "motion/react";
 import {
   Camera,
+  CaretLeft,
+  CaretRight,
   Check,
   Crown,
   DownloadSimple,
+  FlipHorizontal,
   Lightning,
   Medal,
   ShareNetwork,
   Sparkle,
   X,
 } from "@phosphor-icons/react";
-import { formatExactDate, getInitials } from "@/lib/format";
 import { computeEntryBadges } from "@/lib/badges";
+import { useDesignStudio } from "@/lib/designStudio";
+import { formatExactDate, getInitials } from "@/lib/format";
 import type { BuiraEntry, PointLog, Ranger } from "@/lib/types";
+import { buildMemberMatrix, getWingVisualMeta } from "@/lib/wingTheme";
 
 export type SelectedShowcaseEntry =
   | { kind: "ranger"; item: Ranger; rank: number }
   | { kind: "buira"; item: BuiraEntry; rank: number };
+
+type FoilSkin = "twilight" | "prism" | "gold" | "cyan";
+
+const FOIL_SKINS: Array<{
+  id: FoilSkin;
+  label: string;
+  swatch: string;
+  bgClass: string;
+  canvasStops: [string, string, string];
+}> = [
+  {
+    id: "twilight",
+    label: "Twilight",
+    swatch: "#E55B3C",
+    bgClass: "passion-hero-bg",
+    canvasStops: ["#121024", "#28204B", "#EA7D58"],
+  },
+  {
+    id: "prism",
+    label: "Prism",
+    swatch: "#A855F7",
+    bgClass:
+      "bg-gradient-to-br from-[#1E1038] via-[#4C1D95] to-[#DB2777]",
+    canvasStops: ["#1E1038", "#4C1D95", "#DB2777"],
+  },
+  {
+    id: "gold",
+    label: "Obsidian Gold",
+    swatch: "#F59E0B",
+    bgClass:
+      "bg-gradient-to-br from-[#141210] via-[#2D2312] to-[#B45309]",
+    canvasStops: ["#141210", "#2D2312", "#D97706"],
+  },
+  {
+    id: "cyan",
+    label: "Vapor Cyan",
+    swatch: "#06B6D4",
+    bgClass:
+      "bg-gradient-to-br from-[#0B192C] via-[#134E4A] to-[#0284C7]",
+    canvasStops: ["#0B192C", "#134E4A", "#0284C7"],
+  },
+];
 
 interface CollectorCardModalProps {
   entry: SelectedShowcaseEntry | null;
@@ -36,6 +83,8 @@ interface CollectorCardModalProps {
   logs: PointLog[];
   cheersCount?: number;
   onCheer?: (id: string) => void;
+  onPrevCard?: () => void;
+  onNextCard?: () => void;
   onClose: () => void;
 }
 
@@ -75,14 +124,35 @@ export function CollectorCardModal({
   logs,
   cheersCount = 0,
   onCheer,
+  onPrevCard,
+  onNextCard,
   onClose,
 }: CollectorCardModalProps) {
   const shouldReduceMotion = useReducedMotion();
+  const studio = useDesignStudio();
   const cardRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [activePanel, setActivePanel] = useState<"card" | "logs">("card");
+  const [foilSkin, setFoilSkin] = useState<FoilSkin>("twilight");
+  const [flipped, setFlipped] = useState(false);
   const [snapCount, setSnapCount] = useState(0);
+
+  const activeSkinMeta =
+    FOIL_SKINS.find((s) => s.id === foilSkin) ?? FOIL_SKINS[0];
+
+  useEffect(() => {
+    if (!entry) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowLeft" && onPrevCard) {
+        onPrevCard();
+      } else if (e.key === "ArrowRight" && onNextCard) {
+        onNextCard();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [entry, onPrevCard, onNextCard]);
 
   // Motion values for GPU-only 3D tilt (zero React re-renders on pointer move)
   const pointerX = useMotionValue(0.5);
@@ -90,8 +160,10 @@ export function CollectorCardModal({
   const smoothX = useSpring(pointerX, { stiffness: 220, damping: 24 });
   const smoothY = useSpring(pointerY, { stiffness: 220, damping: 24 });
 
-  const rotateX = useTransform(smoothY, [0, 1], [10, -10]);
-  const rotateY = useTransform(smoothX, [0, 1], [-12, 12]);
+  const tiltMaxX = studio.enhancedTilt ? 14 : 6;
+  const tiltMaxY = studio.enhancedTilt ? 16 : 8;
+  const rotateX = useTransform(smoothY, [0, 1], [tiltMaxX, -tiltMaxX]);
+  const rotateY = useTransform(smoothX, [0, 1], [-tiltMaxY, tiltMaxY]);
   const glareX = useTransform(smoothX, [0, 1], [0, 100]);
   const glareY = useTransform(smoothY, [0, 1], [0, 100]);
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 240, 224, 0.34), rgba(201, 194, 255, 0.14) 35%, transparent 70%)`;
@@ -161,12 +233,11 @@ export function CollectorCardModal({
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      // 1. Twilight-to-sunset Passionfroot canvas backdrop
+      // 1. Selected Foil Skin backdrop
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, "#121024");
-      bgGrad.addColorStop(0.52, "#28204B");
-      bgGrad.addColorStop(0.84, "#7B4263");
-      bgGrad.addColorStop(1, "#EA7D58");
+      bgGrad.addColorStop(0, activeSkinMeta.canvasStops[0]);
+      bgGrad.addColorStop(0.55, activeSkinMeta.canvasStops[1]);
+      bgGrad.addColorStop(1, activeSkinMeta.canvasStops[2]);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
@@ -424,18 +495,72 @@ export function CollectorCardModal({
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-white text-[#615A52] transition-colors hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]"
-              >
-                <X size={15} weight="bold" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                {onPrevCard ? (
+                  <button
+                    type="button"
+                    onClick={onPrevCard}
+                    aria-label="Previous card"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-white text-[#615A52] transition-colors hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]"
+                  >
+                    <CaretLeft size={14} weight="bold" />
+                  </button>
+                ) : null}
+                {onNextCard ? (
+                  <button
+                    type="button"
+                    onClick={onNextCard}
+                    aria-label="Next card"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-white text-[#615A52] transition-colors hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]"
+                  >
+                    <CaretRight size={14} weight="bold" />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-white text-[#615A52] transition-colors hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]"
+                >
+                  <X size={15} weight="bold" />
+                </button>
+              </div>
             </div>
 
             {activePanel === "card" ? (
-              <div className="mt-5">
+              <div className="mt-4">
+                {/* Foil Skin Selector & Flip Button */}
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {FOIL_SKINS.map((skin) => (
+                      <button
+                        key={skin.id}
+                        type="button"
+                        onClick={() => setFoilSkin(skin.id)}
+                        className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[10px] font-semibold transition-colors ${
+                          foilSkin === skin.id
+                            ? "border-[#1F1D1A] bg-[#1F1D1A] text-white dark:border-white dark:bg-white dark:text-[#1F1D1A]"
+                            : "border-[#E4DDD2] bg-white text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+                        }`}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: skin.swatch }}
+                        />
+                        <span>{skin.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFlipped((f) => !f)}
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-[#E4DDD2] bg-white px-2.5 font-mono text-[10px] font-bold text-[#1F1D1A] transition-colors hover:border-[#E55B3C] dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF]"
+                  >
+                    <FlipHorizontal size={12} weight="bold" />
+                    <span>{flipped ? "Front" : "Flip Back"}</span>
+                  </button>
+                </div>
+
                 {/* 3D Perspective Container */}
                 <div
                   ref={cardRef}
@@ -454,7 +579,7 @@ export function CollectorCardModal({
                             transformStyle: "preserve-3d",
                           }
                     }
-                    className="passion-hero-bg relative overflow-hidden rounded-3xl border border-white/20 p-6 text-white shadow-[0_24px_50px_rgba(18,16,36,0.38)]"
+                    className={`${activeSkinMeta.bgClass} relative overflow-hidden rounded-3xl border border-white/20 p-6 text-white shadow-[0_24px_50px_rgba(18,16,36,0.38)]`}
                   >
                     {/* Dynamic pointer holographic sheen */}
                     {!shouldReduceMotion ? (
@@ -462,6 +587,14 @@ export function CollectorCardModal({
                         aria-hidden="true"
                         style={{ background: glareBackground }}
                         className="pointer-events-none absolute inset-0 z-10"
+                      />
+                    ) : null}
+
+                    {/* Rainbow prism foil shimmer */}
+                    {foilSkin === "prism" ? (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-cyan-400/15 via-fuchsia-400/15 to-amber-300/15 mix-blend-color-dodge"
                       />
                     ) : null}
 
@@ -493,8 +626,72 @@ export function CollectorCardModal({
                         </span>
                       </div>
 
-                      {/* Inner Frosted / Cream Foil Identity */}
-                      <div className="mt-5 rounded-2xl border border-white/20 bg-white/95 p-5 text-[#1F1D1A] shadow-lg backdrop-blur-md">
+                      {flipped ? (
+                        <div className="mt-5 rounded-2xl border border-white/20 bg-[#121024]/85 p-5 text-white backdrop-blur-md">
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <p className="font-mono text-[10px] uppercase tracking-widest text-[#FBC59F]">
+                                Member Dossier · #PX-{String(entry.rank).padStart(3, "0")}
+                              </p>
+                              <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold">
+                                {entry.item.name}
+                              </h3>
+                              <p className="font-mono text-[11px] text-white/75">
+                                {getWingVisualMeta(entry.item.wing).exifTag}
+                              </p>
+                            </div>
+                            {/* Deterministic 7x7 Member Matrix */}
+                            <div
+                              aria-label="Member geometric matrix"
+                              className="grid grid-cols-7 gap-0.5 rounded-xl bg-white p-1.5"
+                            >
+                              {buildMemberMatrix(entry.item.id).flatMap((row, rIdx) =>
+                                row.map((on, cIdx) => (
+                                  <span
+                                    key={`${rIdx}-${cIdx}`}
+                                    className={`h-1.5 w-1.5 rounded-[1px] ${
+                                      on ? "bg-[#16132B]" : "bg-transparent"
+                                    }`}
+                                  />
+                                ))
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="mt-4 grid grid-cols-3 gap-2">
+                            <div className="rounded-xl bg-white/10 p-2.5">
+                              <p className="font-mono text-[9px] uppercase text-white/65">
+                                Drops
+                              </p>
+                              <p className="mt-0.5 font-mono text-lg font-bold">
+                                {logs.length}
+                              </p>
+                            </div>
+                            <div className="rounded-xl bg-white/10 p-2.5">
+                              <p className="font-mono text-[9px] uppercase text-white/65">
+                                Peak Award
+                              </p>
+                              <p className="mt-0.5 font-mono text-lg font-bold text-[#FBC59F]">
+                                +{Math.max(0, ...logs.map((l) => l.delta))}
+                              </p>
+                            </div>
+                            <div className="rounded-xl bg-white/10 p-2.5">
+                              <p className="font-mono text-[9px] uppercase text-white/65">
+                                Cheers
+                              </p>
+                              <p className="mt-0.5 font-mono text-lg font-bold">
+                                {cheersCount}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="mt-4 font-mono text-[10px] leading-relaxed text-white/70">
+                            Verified Pixels Club NIT Agartala collectible card. Use ← / → arrows to cycle members.
+                          </p>
+                        </div>
+                      ) : (
+                        /* Inner Frosted / Cream Foil Identity */
+                        <div className="mt-5 rounded-2xl border border-white/20 bg-white/95 p-5 text-[#1F1D1A] shadow-lg backdrop-blur-md">
                         <div className="flex items-center justify-between gap-2">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold text-white ${
@@ -582,6 +779,7 @@ export function CollectorCardModal({
                               "Active Pixels Club contributor this cycle."}
                         </p>
                       </div>
+                      )}
                     </div>
                   </motion.div>
                 </div>

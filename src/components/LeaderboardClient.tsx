@@ -12,6 +12,8 @@ import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import {
   ArrowsClockwise,
   ArrowsLeftRight,
+  Camera,
+  Check,
   Crown,
   Heart,
   Lightning,
@@ -23,13 +25,18 @@ import {
   Trophy,
 } from "@phosphor-icons/react";
 import { computeEntryBadges } from "@/lib/badges";
+import { useDesignStudio } from "@/lib/designStudio";
 import { formatRelativeTime, getInitials } from "@/lib/format";
 import type { LeaderboardSnapshot } from "@/lib/types";
+import { getWingVisualMeta } from "@/lib/wingTheme";
 import {
   CollectorCardModal,
   type SelectedShowcaseEntry,
 } from "./CollectorCardModal";
 import { CommandPalette } from "./CommandPalette";
+import { DesignAtmosphere } from "./DesignAtmosphere";
+import { DesignStudioDock } from "./DesignStudioDock";
+import { PixelsContactSheet } from "./PixelsContactSheet";
 import { PixelsWrappedModal } from "./PixelsWrappedModal";
 import { RaceTrajectoryChart } from "./RaceTrajectoryChart";
 import { ShutterConfettiBurst } from "./ShutterConfettiBurst";
@@ -78,6 +85,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   const [wrappedOpen, setWrappedOpen] = useState(false);
   const [tvOpen, setTvOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
+  const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const studio = useDesignStudio();
   const shouldReduceMotion = useReducedMotion();
   const urlCardId = useSyncExternalStore(
     subscribeLocation,
@@ -274,8 +283,45 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     return [topThree[1], topThree[0], topThree[2]];
   }, [topThree]);
 
+  function handleStepCard(direction: -1 | 1) {
+    if (!effectiveSelectedEntry) return;
+    if (effectiveSelectedEntry.kind === "ranger" && rankedRangers.length > 0) {
+      const idx = rankedRangers.findIndex(
+        (r) => r.id === effectiveSelectedEntry.item.id
+      );
+      if (idx === -1) return;
+      const nextIdx =
+        (idx + direction + rankedRangers.length) % rankedRangers.length;
+      const next = rankedRangers[nextIdx];
+      setSelectedEntry({ kind: "ranger", item: next, rank: next.rank });
+    } else if (
+      effectiveSelectedEntry.kind === "buira" &&
+      rankedBuiras.length > 0
+    ) {
+      const idx = rankedBuiras.findIndex(
+        (b) => b.id === effectiveSelectedEntry.item.id
+      );
+      if (idx === -1) return;
+      const nextIdx =
+        (idx + direction + rankedBuiras.length) % rankedBuiras.length;
+      const next = rankedBuiras[nextIdx];
+      setSelectedEntry({ kind: "buira", item: next, rank: next.rank });
+    }
+  }
+
+  async function handleCopyHex(hex: string) {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopiedHex(hex);
+      setTimeout(() => setCopiedHex(null), 1600);
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
   return (
     <MotionConfig reducedMotion="user">
+      <DesignAtmosphere />
       <div className="flex-1">
         {/* Passionfroot-inspired Starry Twilight-to-Sunset Hero */}
         <section className="px-3 pt-4 sm:px-6">
@@ -356,7 +402,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 </div>
               </div>
 
-              {/* Floating White Spotlight Card (Passionfroot signature) */}
+              {/* Floating White Spotlight Card (Passionfroot signature + DSLR Viewfinder Reticles) */}
               <div className="lg:col-span-5">
                 {currentLeader ? (
                   <button
@@ -368,8 +414,14 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         rank: 1,
                       })
                     }
-                    className="w-full rounded-2xl border border-[#EAE3D8] bg-white p-6 text-left text-[#1F1D1A] shadow-[0_20px_44px_rgba(18,16,36,0.3)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
+                    className="group relative w-full rounded-2xl border border-[#EAE3D8] bg-white p-6 text-left text-[#1F1D1A] shadow-[0_20px_44px_rgba(18,16,36,0.3)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
                   >
+                    {/* Viewfinder Corner Reticles */}
+                    <span className="pointer-events-none absolute left-2.5 top-2.5 h-3 w-3 border-l-2 border-t-2 border-[#E55B3C]/40 transition-all group-hover:left-2 group-hover:top-2 group-hover:border-[#E55B3C]" />
+                    <span className="pointer-events-none absolute right-2.5 top-2.5 h-3 w-3 border-r-2 border-t-2 border-[#E55B3C]/40 transition-all group-hover:right-2 group-hover:top-2 group-hover:border-[#E55B3C]" />
+                    <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 border-b-2 border-l-2 border-[#E55B3C]/40 transition-all group-hover:bottom-2 group-hover:left-2 group-hover:border-[#E55B3C]" />
+                    <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b-2 border-r-2 border-[#E55B3C]/40 transition-all group-hover:bottom-2 group-hover:right-2 group-hover:border-[#E55B3C]" />
+
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEBE4] px-3 py-1 font-mono text-xs font-semibold text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D]">
                         <Crown size={14} weight="fill" />
@@ -381,12 +433,18 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     </div>
 
                     <div className="mt-5 flex items-center gap-4">
-                      <RangerAvatar
-                        name={currentLeader.name}
-                        avatarUrl={currentLeader.avatarUrl}
-                        size="lg"
-                        tone="coral"
-                      />
+                      <div className="relative">
+                        <span
+                          aria-hidden="true"
+                          className="pixels-orbit-spin pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-[#E55B3C]/55"
+                        />
+                        <RangerAvatar
+                          name={currentLeader.name}
+                          avatarUrl={currentLeader.avatarUrl}
+                          size="lg"
+                          tone="coral"
+                        />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <h2 className="truncate font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight">
                           {currentLeader.name}
@@ -540,7 +598,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         rank: ranger.rank,
                       })
                     }
-                    className={`passion-card-shadow flex w-full flex-col justify-between rounded-2xl border p-6 text-left transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.985] ${pastelBg} ${
+                    className={`passion-card-shadow pixels-shimmer flex w-full flex-col justify-between rounded-2xl border p-6 text-left transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.985] ${pastelBg} ${
                       isFirst
                         ? "order-first md:order-none md:min-h-[246px]"
                         : "md:min-h-[214px]"
@@ -602,6 +660,15 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           </section>
         ) : null}
 
+        {/* 35mm Polaroid Contact Sheet & EV Meter */}
+        <PixelsContactSheet
+          cycleTitle={data.config.cycleTitle}
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          totalClubPoints={totalClubPoints}
+          onSelectEntry={(entry) => setSelectedEntry(entry)}
+        />
+
         {/* Top 5 Points Race Chart */}
         <RaceTrajectoryChart rangers={rankedRangers} logs={data.logs} />
 
@@ -621,7 +688,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE3D8] bg-[#FAF7F2] px-3 py-1 font-mono text-xs text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#B8B0C4]">
-                  <span className="h-2 w-2 rounded-full bg-[#249A58]" />
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#249A58] opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#249A58]" />
+                  </span>
                   <span>Synced {formatRelativeTime(lastSyncedAt)}</span>
                 </span>
                 {rankedRangers.length >= 2 ? (
@@ -701,18 +771,35 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
             <div className="mt-6 space-y-2.5">
               {filteredRangers.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#DFD7CA] bg-[#FAF7F2] p-10 text-center dark:border-white/10 dark:bg-[#151221]">
-                  <p className="font-[family-name:var(--font-display)] text-base font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
-                    No matching Rangers found
+                  <Camera
+                    size={30}
+                    weight="duotone"
+                    className="mx-auto text-[#E55B3C]"
+                  />
+                  <p className="mt-2 font-[family-name:var(--font-display)] text-base font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
+                    Out of Focus — No matching Rangers found
                   </p>
                   <p className="mt-1 text-sm text-[#615A52] dark:text-[#B8B0C4]">
-                    Add Rangers from the Admin Portal or adjust your search
-                    filter.
+                    Try another search query or reset the active wing filter.
                   </p>
+                  {searchQuery || selectedWing !== "All" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSelectedWing("All");
+                      }}
+                      className="mt-4 inline-flex h-9 items-center rounded-xl bg-[#1F1D1A] px-4 font-mono text-xs font-bold text-white dark:bg-[#E55B3C]"
+                    >
+                      Clear Filters
+                    </button>
+                  ) : null}
                 </div>
               ) : (
                 filteredRangers.map((ranger) => {
                   const isFirst = ranger.rank === 1;
                   const cheersCount = (data.cheers ?? {})[ranger.id] ?? 0;
+                  const wingMeta = getWingVisualMeta(ranger.wing);
                   const badges = computeEntryBadges({
                     id: ranger.id,
                     rank: ranger.rank,
@@ -728,7 +815,13 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                       key={ranger.id}
                       layout={!shouldReduceMotion}
                       transition={SPRING_TRANSITION}
-                      className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 transition-[border-color,background-color] duration-150 ease-out sm:px-4 ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-l-4 transition-[border-color,background-color] duration-150 ease-out sm:px-4 ${
+                        wingMeta.borderLeft
+                      } ${
+                        studio.density === "compact"
+                          ? "px-3 py-1.5"
+                          : "px-3 py-2.5"
+                      } ${
                         isFirst
                           ? "border-[#F4C4AD] bg-[#FFF8F3] dark:border-[#E55B3C]/40 dark:bg-[#271F2C]"
                           : "border-[#EFE9DF] bg-[#FDFBF7] hover:border-[#D9CFC1] hover:bg-white dark:border-white/10 dark:bg-[#171424] dark:hover:border-white/20"
@@ -783,6 +876,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                             <p className="truncate text-xs text-[#615A52] dark:text-[#B8B0C4]">
                               {ranger.wing}
                               {ranger.batch ? ` - Batch ${ranger.batch}` : ""}
+                              {studio.showExif ? (
+                                <span className="ml-2 hidden font-mono text-[10px] text-[#7C756B] dark:text-[#9890A6] lg:inline">
+                                  · {wingMeta.exifTag}
+                                </span>
+                              ) : null}
                             </p>
                           </div>
                         </div>
@@ -1005,37 +1103,45 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 No point updates logged yet for this cycle.
               </p>
             ) : (
-              <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-                {data.logs.slice(0, 6).map((log) => (
-                  <div
-                    key={log.id}
-                    className="passion-card-shadow flex flex-col justify-between rounded-2xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C]"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
-                        {log.rangerName}
-                      </p>
-                      <span
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums ${
-                          log.delta > 0
-                            ? "bg-[#EAF7EF] text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300"
-                            : "bg-[#F3EFE8] text-[#4A453E] dark:bg-white/10 dark:text-[#D4CEC4]"
-                        }`}
-                      >
-                        <Lightning size={11} weight="fill" />
-                        <span>
-                          {log.delta > 0 ? `+${log.delta}` : log.delta} pts
+              <div className="mt-6 overflow-hidden rounded-3xl border border-[#2C273C] bg-[#161326] p-3 shadow-md">
+                <div className="pixels-film-sprockets h-3 w-full rounded-sm opacity-75" />
+                <div className="my-3 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+                  {data.logs.slice(0, 6).map((log, idx) => (
+                    <div
+                      key={log.id}
+                      className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white p-5 dark:bg-[#1E1B2C]"
+                    >
+                      <div className="mb-2 flex items-center justify-between font-mono text-[10px] font-bold text-[#7C756B] dark:text-[#9890A6]">
+                        <span>EXP 0{idx + 1}</span>
+                        <span>35MM LOG</span>
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="text-sm font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+                          {log.rangerName}
+                        </p>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums ${
+                            log.delta > 0
+                              ? "bg-[#EAF7EF] text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300"
+                              : "bg-[#F3EFE8] text-[#4A453E] dark:bg-white/10 dark:text-[#D4CEC4]"
+                          }`}
+                        >
+                          <Lightning size={11} weight="fill" />
+                          <span>
+                            {log.delta > 0 ? `+${log.delta}` : log.delta} pts
+                          </span>
                         </span>
-                      </span>
+                      </div>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#4A453E] dark:text-[#D4CEC4]">
+                        {log.reason}
+                      </p>
+                      <p className="mt-3 font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
+                        {formatRelativeTime(log.createdAt)}
+                      </p>
                     </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#4A453E] dark:text-[#D4CEC4]">
-                      {log.reason}
-                    </p>
-                    <p className="mt-3 font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
-                      {formatRelativeTime(log.createdAt)}
-                    </p>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                <div className="pixels-film-sprockets h-3 w-full rounded-sm opacity-75" />
               </div>
             )}
           </div>
@@ -1062,9 +1168,34 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   </p>
                 </div>
               </div>
-              <p className="font-mono text-xs text-[#C7BED8]">
-                Live rankings synced from the Admin Portal
-              </p>
+              <div className="flex flex-col items-start gap-2 sm:items-end">
+                <p className="font-mono text-xs text-[#C7BED8]">
+                  Live rankings synced from the Admin Portal
+                </p>
+                {/* Interactive Brand Palette Swatch Strip */}
+                <div className="flex items-center gap-1.5">
+                  <span className="mr-1 font-mono text-[10px] text-[#9890A6]">
+                    {copiedHex ? `Copied ${copiedHex}` : "Palette:"}
+                  </span>
+                  {["#16132B", "#E55B3C", "#FBC59F", "#4B3FA3", "#FAF7F2"].map(
+                    (hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => void handleCopyHex(hex)}
+                        title={`Copy ${hex}`}
+                        aria-label={`Copy brand hex ${hex}`}
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 transition-transform hover:scale-125"
+                        style={{ backgroundColor: hex }}
+                      >
+                        {copiedHex === hex ? (
+                          <Check size={10} weight="bold" className="text-black" />
+                        ) : null}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </footer>
@@ -1081,6 +1212,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
               : 0
           }
           onCheer={(id) => void handleCheer(id)}
+          onPrevCard={() => handleStepCard(-1)}
+          onNextCard={() => handleStepCard(1)}
           onClose={() => {
             setSelectedEntry(null);
             setDismissedUrlCard(true);
@@ -1139,6 +1272,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
         />
 
         <ShutterConfettiBurst burstKey={burstKey} />
+        <DesignStudioDock onOpenWrapped={() => setWrappedOpen(true)} />
       </div>
     </MotionConfig>
   );
