@@ -204,12 +204,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
         <section className="px-3 pt-4 sm:px-6">
           <div className="passion-hero-bg mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-12 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:py-16">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-                className="lg:col-span-7"
-              >
+              <div className="lg:col-span-7">
                 <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FBC59F]">
                   NIT Agartala - Pixels Club
                 </p>
@@ -236,19 +231,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     <span>Buira of the Month</span>
                   </a>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Floating White Spotlight Card (Passionfroot signature) */}
-              <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.5,
-                  delay: 0.08,
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-                className="lg:col-span-5"
-              >
+              <div className="lg:col-span-5">
                 {currentLeader ? (
                   <button
                     type="button"
@@ -327,7 +313,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     </p>
                   </div>
                 )}
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
