@@ -1,24 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-  useReducedMotion,
-} from "motion/react";
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import {
   ArrowsClockwise,
+  ArrowsLeftRight,
   Crown,
   Lightning,
   MagnifyingGlass,
   Medal,
   Sparkle,
   Trophy,
-  X,
 } from "@phosphor-icons/react";
-import { formatExactDate, formatRelativeTime, getInitials } from "@/lib/format";
-import type { BuiraEntry, LeaderboardSnapshot, Ranger } from "@/lib/types";
+import { formatRelativeTime, getInitials } from "@/lib/format";
+import type { LeaderboardSnapshot } from "@/lib/types";
+import {
+  CollectorCardModal,
+  type SelectedShowcaseEntry,
+} from "./CollectorCardModal";
+import { VersusComparePanel } from "./VersusComparePanel";
 
 interface LeaderboardClientProps {
   initialData: LeaderboardSnapshot;
@@ -30,6 +36,19 @@ const SPRING_TRANSITION = {
   damping: 30,
 };
 
+function subscribeLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function getCardParamSnapshot(): string | null {
+  return new URLSearchParams(window.location.search).get("card");
+}
+
+function getCardParamServerSnapshot(): string | null {
+  return null;
+}
+
 export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   const [data, setData] = useState<LeaderboardSnapshot>(initialData);
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,12 +57,16 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   const [lastSyncedAt, setLastSyncedAt] = useState<string>(
     initialData.config.updatedAt
   );
-  const [selectedEntry, setSelectedEntry] = useState<
-    | { kind: "ranger"; item: Ranger }
-    | { kind: "buira"; item: BuiraEntry }
-    | null
-  >(null);
+  const [selectedEntry, setSelectedEntry] =
+    useState<SelectedShowcaseEntry | null>(null);
+  const [dismissedUrlCard, setDismissedUrlCard] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const urlCardId = useSyncExternalStore(
+    subscribeLocation,
+    getCardParamSnapshot,
+    getCardParamServerSnapshot
+  );
 
   const refreshLeaderboard = useCallback(async (manual = false) => {
     if (manual) setIsRefreshing(true);
@@ -80,15 +103,6 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     };
   }, [refreshLeaderboard]);
 
-  useEffect(() => {
-    if (!selectedEntry) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedEntry(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedEntry]);
-
   const wings = useMemo(() => {
     const set = new Set<string>(data.rangers.map((r) => r.wing));
     return ["All", ...Array.from(set)];
@@ -123,17 +137,51 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     return data.logs.find((l) => l.rangerId === currentLeader.id) ?? null;
   }, [currentLeader, data.logs]);
 
-  const selectedEntryLogs = useMemo(() => {
-    if (!selectedEntry) return [];
-    return data.logs.filter((l) => l.rangerId === selectedEntry.item.id);
-  }, [selectedEntry, data.logs]);
-
   const rankedBuiras = useMemo(() => {
     return (data.buiras ?? []).map((b, idx) => ({
       ...b,
       rank: idx + 1,
     }));
   }, [data.buiras]);
+
+  const effectiveSelectedEntry = useMemo<SelectedShowcaseEntry | null>(() => {
+    if (selectedEntry) return selectedEntry;
+    if (dismissedUrlCard || !urlCardId) return null;
+    const foundRanger = rankedRangers.find((r) => r.id === urlCardId);
+    if (foundRanger) {
+      return {
+        kind: "ranger",
+        item: foundRanger,
+        rank: foundRanger.rank,
+      };
+    }
+    const foundBuira = rankedBuiras.find((b) => b.id === urlCardId);
+    if (foundBuira) {
+      return {
+        kind: "buira",
+        item: foundBuira,
+        rank: foundBuira.rank,
+      };
+    }
+    return null;
+  }, [selectedEntry, dismissedUrlCard, urlCardId, rankedRangers, rankedBuiras]);
+
+  const selectedEntryLogs = useMemo(() => {
+    if (!effectiveSelectedEntry) return [];
+    return data.logs.filter((l) => l.rangerId === effectiveSelectedEntry.item.id);
+  }, [effectiveSelectedEntry, data.logs]);
+
+  useEffect(() => {
+    if (!effectiveSelectedEntry) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedEntry(null);
+        setDismissedUrlCard(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [effectiveSelectedEntry]);
 
   const leadingBuira = rankedBuiras[0] ?? null;
 
@@ -182,7 +230,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   </a>
                   <a
                     href="#buira"
-                    className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out hover:bg-white/15 active:scale-[0.97]"
+                    className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-5 text-sm font-semibold text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out hover:bg-white/20 active:scale-[0.97]"
                   >
                     <Medal size={17} weight="bold" />
                     <span>Buira of the Month</span>
@@ -205,7 +253,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() =>
-                      setSelectedEntry({ kind: "ranger", item: currentLeader })
+                      setSelectedEntry({
+                        kind: "ranger",
+                        item: currentLeader,
+                        rank: 1,
+                      })
                     }
                     className="w-full rounded-2xl border border-[#EAE3D8] bg-white p-6 text-left text-[#1F1D1A] shadow-[0_20px_44px_rgba(18,16,36,0.3)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
                   >
@@ -339,7 +391,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     layout={!shouldReduceMotion}
                     transition={SPRING_TRANSITION}
                     onClick={() =>
-                      setSelectedEntry({ kind: "ranger", item: ranger })
+                      setSelectedEntry({
+                        kind: "ranger",
+                        item: ranger,
+                        rank: ranger.rank,
+                      })
                     }
                     className={`passion-card-shadow flex w-full flex-col justify-between rounded-2xl border p-6 text-left transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.985] ${pastelBg} ${
                       isFirst
@@ -422,6 +478,20 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <span className="h-2 w-2 rounded-full bg-[#249A58]" />
                   <span>Synced {formatRelativeTime(lastSyncedAt)}</span>
                 </span>
+                {rankedRangers.length >= 2 ? (
+                  <button
+                    type="button"
+                    onClick={() => setCompareOpen((prev) => !prev)}
+                    className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-mono text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
+                      compareOpen
+                        ? "bg-[#E55B3C] text-white"
+                        : "border border-[#E4DDD2] bg-white text-[#4A453E] hover:border-[#C9BFAF] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+                    }`}
+                  >
+                    <ArrowsLeftRight size={13} weight="bold" />
+                    <span>{compareOpen ? "Hide Duel" : "Compare Two"}</span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => void refreshLeaderboard(true)}
@@ -436,6 +506,14 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 </button>
               </div>
             </div>
+
+            {compareOpen && rankedRangers.length >= 2 ? (
+              <VersusComparePanel
+                rangers={rankedRangers}
+                logs={data.logs}
+                onClose={() => setCompareOpen(false)}
+              />
+            ) : null}
 
             <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative w-full lg:max-w-sm">
@@ -495,7 +573,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                       layout={!shouldReduceMotion}
                       transition={SPRING_TRANSITION}
                       onClick={() =>
-                        setSelectedEntry({ kind: "ranger", item: ranger })
+                        setSelectedEntry({
+                          kind: "ranger",
+                          item: ranger,
+                          rank: ranger.rank,
+                        })
                       }
                       className={`flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-left transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.99] sm:px-5 ${
                         isFirst
@@ -598,7 +680,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     layout={!shouldReduceMotion}
                     transition={SPRING_TRANSITION}
                     onClick={() =>
-                      setSelectedEntry({ kind: "buira", item: leadingBuira })
+                      setSelectedEntry({
+                        kind: "buira",
+                        item: leadingBuira,
+                        rank: 1,
+                      })
                     }
                     className="passion-card-shadow flex w-full flex-col justify-between rounded-3xl border border-[#E7DFF7] bg-gradient-to-br from-[#F3EEFF] via-white to-[#FFF4EC] p-6 text-left transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/10 dark:from-[#26203B] dark:via-[#1E1B2C] dark:to-[#291F2B] lg:col-span-5"
                   >
@@ -656,7 +742,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         layout={!shouldReduceMotion}
                         transition={SPRING_TRANSITION}
                         onClick={() =>
-                          setSelectedEntry({ kind: "buira", item: buira })
+                          setSelectedEntry({
+                            kind: "buira",
+                            item: buira,
+                            rank: buira.rank,
+                          })
                         }
                         className={`passion-card-shadow flex w-full items-center justify-between gap-4 rounded-2xl border bg-white px-4 py-4 text-left transition-[transform,border-color] duration-150 ease-out hover:border-[#CFC5B6] active:scale-[0.99] dark:bg-[#1E1B2C] sm:px-5 ${
                           isFirst
@@ -784,119 +874,17 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           </div>
         </footer>
 
-        {/* Entry History Modal */}
-        <AnimatePresence>
-          {selectedEntry ? (
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              onClick={() => setSelectedEntry(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132B]/65 p-4 backdrop-blur-sm"
-            >
-              <motion.div
-                initial={
-                  shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 8 }
-                }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                onClick={(e) => e.stopPropagation()}
-                role="dialog"
-                aria-modal="true"
-                aria-label={`${selectedEntry.item.name} point history`}
-                className="w-full max-w-lg rounded-3xl border border-[#EAE3D8] bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#1E1B2C]"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <RangerAvatar
-                      name={selectedEntry.item.name}
-                      avatarUrl={
-                        selectedEntry.kind === "ranger"
-                          ? selectedEntry.item.avatarUrl
-                          : undefined
-                      }
-                      size="md"
-                      tone="coral"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
-                          {selectedEntry.item.name}
-                        </h3>
-                        <span className="rounded-full bg-[#FFEBE4] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D]">
-                          {selectedEntry.kind === "buira" ? "Buira" : "Ranger"}
-                        </span>
-                      </div>
-                      <p className="text-sm text-[#615A52] dark:text-[#B8B0C4]">
-                        {selectedEntry.item.wing}
-                        {selectedEntry.item.batch
-                          ? ` - Batch ${selectedEntry.item.batch}`
-                          : ""}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedEntry(null)}
-                    aria-label="Close modal"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E6DFD3] text-[#615A52] transition-colors hover:bg-[#FAF7F2] dark:border-white/10 dark:text-[#B8B0C4] dark:hover:bg-white/10"
-                  >
-                    <X size={15} weight="bold" />
-                  </button>
-                </div>
-
-                {selectedEntry.kind === "buira" && selectedEntry.item.note ? (
-                  <p className="mt-4 rounded-xl border border-[#EAE3D8] bg-[#FAF7F2] px-4 py-3 text-sm text-[#4A453E] dark:border-white/10 dark:bg-[#151221] dark:text-[#D4CEC4]">
-                    {selectedEntry.item.note}
-                  </p>
-                ) : null}
-
-                <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#FAF7F2] px-4 py-3.5 dark:bg-[#151221]">
-                  <span className="font-mono text-xs text-[#615A52] dark:text-[#9890A6]">
-                    Current Score
-                  </span>
-                  <span className="font-mono text-2xl font-bold tabular-nums text-[#E55B3C] dark:text-[#F27A5E]">
-                    {selectedEntry.item.points} pts
-                  </span>
-                </div>
-
-                <div className="mt-5">
-                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#7C756B] dark:text-[#9890A6]">
-                    Contribution Log
-                  </h4>
-                  <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-                    {selectedEntryLogs.length === 0 ? (
-                      <p className="py-4 text-sm text-[#7C756B] dark:text-[#9890A6]">
-                        No individual point logs recorded yet.
-                      </p>
-                    ) : (
-                      selectedEntryLogs.map((log) => (
-                        <div
-                          key={log.id}
-                          className="flex items-start justify-between gap-3 rounded-xl border border-[#EFE9DF] px-3.5 py-2.5 dark:border-white/10"
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
-                              {log.reason}
-                            </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
-                              {formatExactDate(log.createdAt)}
-                            </p>
-                          </div>
-                          <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[#1D7A46] dark:text-emerald-300">
-                            {log.delta > 0 ? `+${log.delta}` : log.delta} pts
-                          </span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+        {/* 3D Collector Card & Point Log Modal */}
+        <CollectorCardModal
+          key={effectiveSelectedEntry?.item.id ?? "closed"}
+          entry={effectiveSelectedEntry}
+          cycleTitle={data.config.cycleTitle}
+          logs={selectedEntryLogs}
+          onClose={() => {
+            setSelectedEntry(null);
+            setDismissedUrlCard(true);
+          }}
+        />
       </div>
     </MotionConfig>
   );
