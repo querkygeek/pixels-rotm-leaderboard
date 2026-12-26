@@ -15,7 +15,7 @@ function getSnapshot(): "dark" | "light" {
 }
 
 function getServerSnapshot(): "dark" | "light" {
-  return "dark";
+  return "light";
 }
 
 export function ThemeToggle() {
@@ -45,12 +45,12 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300/80 bg-white/80 text-zinc-700 transition-[transform,background-color,border-color] duration-150 ease-out hover:border-amber-500/50 hover:text-zinc-950 active:scale-[0.97] dark:border-white/10 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:border-amber-500/40 dark:hover:text-white"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] text-[#4A453E] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#D5CCBE] hover:text-[#1F1D1A] active:scale-[0.97] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] dark:hover:text-white"
     >
-      {theme === "light" ? (
-        <Moon size={17} weight="bold" />
+      {theme === "dark" ? (
+        <Sun size={16} weight="bold" />
       ) : (
-        <Sun size={17} weight="bold" />
+        <Moon size={16} weight="bold" />
       )}
     </button>
   );

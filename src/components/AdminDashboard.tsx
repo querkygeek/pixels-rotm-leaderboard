@@ -346,11 +346,11 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
-      <header className="sticky top-0 z-40 h-16 border-b border-zinc-900/10 bg-stone-100/85 backdrop-blur-md dark:border-white/10 dark:bg-zinc-950/85">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-[#EAE3D8] bg-white/90 px-4 shadow-[0_4px_20px_rgba(31,29,26,0.06)] backdrop-blur-md dark:border-white/10 dark:bg-[#1C192A]/90 sm:px-5">
           <div className="flex items-center gap-3">
             <PixelsBrandMark />
-            <span className="hidden rounded-md bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-700 dark:text-amber-300 sm:inline-flex">
+            <span className="hidden rounded-full bg-[#FFEBE4] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D] sm:inline-flex">
               Admin Portal
             </span>
           </div>
@@ -358,7 +358,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-900 transition-[transform,background-color] duration-150 ease-out hover:bg-zinc-50 active:scale-[0.97] dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] transition-[transform,background-color] duration-150 ease-out hover:bg-white active:scale-[0.97] dark:border-white/15 dark:bg-[#262238] dark:text-[#F8F5EF] sm:text-sm"
             >
               <ArrowLeft size={15} weight="bold" />
               <span>Public Leaderboard</span>
@@ -367,7 +367,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 transition-[transform,border-color,color] duration-150 ease-out hover:border-red-500/50 hover:text-red-600 active:scale-[0.97] dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-red-400 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-white px-3 text-xs font-semibold text-[#4A453E] transition-[transform,border-color,color] duration-150 ease-out hover:border-red-500/40 hover:text-red-600 active:scale-[0.97] dark:border-white/15 dark:bg-[#262238] dark:text-[#D4CEC4] dark:hover:text-red-400 sm:text-sm"
             >
               <SignOut size={15} weight="bold" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -376,13 +376,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         {!data.persistenceConfigured ? (
-          <div className="flex items-start gap-3 rounded-xl border border-amber-500/45 bg-amber-500/10 p-4 text-sm text-amber-950 dark:text-amber-200">
+          <div className="flex items-start gap-3 rounded-2xl border border-[#F4C4AD] bg-[#FFF4EE] p-4 text-sm text-[#8C2D18] dark:border-[#E55B3C]/40 dark:bg-[#E55B3C]/15 dark:text-[#F7B6A5]">
             <WarningCircle
               size={20}
               weight="fill"
-              className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+              className="mt-0.5 shrink-0 text-[#E55B3C]"
             />
             <div>
               <p className="font-semibold">
@@ -397,14 +397,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-900/10 bg-white px-4 py-3 text-xs dark:border-white/10 dark:bg-zinc-900/75">
-            <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-              <Database size={16} className="text-amber-500" weight="bold" />
+          <div className="passion-card-shadow flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EAE3D8] bg-white px-4 py-3 text-xs dark:border-white/10 dark:bg-[#1E1B2C]">
+            <div className="flex items-center gap-2 text-[#4A453E] dark:text-[#D4CEC4]">
+              <Database size={16} className="text-[#E55B3C]" weight="bold" />
               <span>
                 Storage backend: <strong>{backendLabel}</strong>
               </span>
             </div>
-            <span className="font-mono text-zinc-500 dark:text-zinc-400">
+            <span className="font-mono text-[#7C756B] dark:text-[#9890A6]">
               {data.rangers.length} Rangers, {data.buiras.length} Buiras -
               Changes sync immediately to /
             </span>
@@ -420,13 +420,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               setConfirmDeleteId(null);
               setSearchQuery("");
             }}
-            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
+            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
               activeTab === "ranger"
-                ? "bg-amber-500 text-zinc-950"
-                : "border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300"
+                ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
+                : "border border-[#E4DDD2] bg-white text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#D4CEC4]"
             }`}
           >
-            <Crown size={16} weight="bold" />
+            <Crown size={15} weight="bold" />
             <span>Ranger of the Month ({data.rangers.length})</span>
           </button>
           <button
@@ -436,13 +436,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               setConfirmDeleteId(null);
               setSearchQuery("");
             }}
-            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
+            className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.98] ${
               activeTab === "buira"
-                ? "bg-amber-500 text-zinc-950"
-                : "border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300"
+                ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
+                : "border border-[#E4DDD2] bg-white text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#D4CEC4]"
             }`}
           >
-            <Medal size={16} weight="bold" />
+            <Medal size={15} weight="bold" />
             <span>Buira of the Month ({data.buiras.length})</span>
           </button>
         </div>
@@ -450,15 +450,15 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
         {statusMessage ? (
           <div
             role="status"
-            className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
+            className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium ${
               statusMessage.type === "success"
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+                ? "border-[#BBE5CB] bg-[#EAF7EF] text-[#155C34] dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-200"
                 : "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300"
             }`}
           >
             <div className="flex items-center gap-2">
               {statusMessage.type === "success" ? (
-                <CheckCircle size={18} weight="fill" className="text-amber-500" />
+                <CheckCircle size={18} weight="fill" className="text-[#1D7A46]" />
               ) : (
                 <WarningCircle size={18} weight="fill" className="text-red-500" />
               )}
@@ -477,11 +477,11 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-4">
-            <section className="rounded-xl border border-zinc-900/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-900/80">
-              <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-zinc-950 dark:text-zinc-50">
+            <section className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-6 dark:border-white/10 dark:bg-[#1E1B2C]">
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
                 Add {singularLabel}
               </h2>
-              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+              <p className="mt-1 text-xs text-[#615A52] dark:text-[#B8B0C4]">
                 {isBuira
                   ? "Add a Buira of the Month nominee or winner to the live section."
                   : "Add a new Pixels Club member to the Ranger of the Month roster."}
@@ -491,7 +491,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="entry-name"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Full Name
                   </label>
@@ -503,7 +503,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     placeholder={
                       isBuira ? "e.g. Sourav Debnath" : "e.g. Debashis Saha"
                     }
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
 
@@ -511,7 +511,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="entry-wing"
-                      className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                      className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                     >
                       Club Wing
                     </label>
@@ -519,7 +519,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                       id="entry-wing"
                       value={newWing}
                       onChange={(e) => setNewWing(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-2.5 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                     >
                       {CLUB_WINGS.map((w) => (
                         <option key={w} value={w}>
@@ -532,7 +532,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="entry-batch"
-                      className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                      className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                     >
                       Batch (Optional)
                     </label>
@@ -541,7 +541,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                       value={newBatch}
                       onChange={(e) => setNewBatch(e.target.value)}
                       placeholder="e.g. 2026"
-                      className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                     />
                   </div>
                 </div>
@@ -549,7 +549,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="entry-points"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Starting Points
                   </label>
@@ -559,14 +559,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     min={0}
                     value={newPoints}
                     onChange={(e) => setNewPoints(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 font-mono text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="entry-note"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     {isBuira ? "Citation / Moment Note" : "Note (Optional)"}
                   </label>
@@ -579,14 +579,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                         ? "e.g. 48-hour aftermovie edit marathon"
                         : "Initial award note"
                     }
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={addingEntry}
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-amber-500 px-4 text-sm font-semibold text-zinc-950 transition-[transform,background-color] duration-150 ease-out hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-t from-[#26231F] to-[#3B3732] px-4 text-sm font-semibold text-[#FAF7F2] shadow-sm transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.98] disabled:opacity-50 dark:from-[#E55B3C] dark:to-[#F07356] dark:text-white"
                 >
                   <Plus size={16} weight="bold" />
                   <span>
@@ -596,14 +596,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               </form>
             </section>
 
-            <section className="rounded-xl border border-zinc-900/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-900/80">
+            <section className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-6 dark:border-white/10 dark:bg-[#1E1B2C]">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal
                   size={18}
                   weight="bold"
-                  className="text-amber-500"
+                  className="text-[#E55B3C]"
                 />
-                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
                   Cycle Settings
                 </h2>
               </div>
@@ -612,7 +612,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="cycle-title"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Active Month / Cycle Label
                   </label>
@@ -620,14 +620,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     id="cycle-title"
                     value={cycleTitle}
                     onChange={(e) => setCycleTitle(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="cycle-subtitle"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Ranger Section Subtitle
                   </label>
@@ -636,14 +636,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     rows={2}
                     value={cycleSubtitle}
                     onChange={(e) => setCycleSubtitle(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] p-3 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="buira-subtitle"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Buira Section Subtitle
                   </label>
@@ -652,7 +652,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     rows={2}
                     value={buiraSubtitle}
                     onChange={(e) => setBuiraSubtitle(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] p-3 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
 
@@ -660,22 +660,22 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   type="button"
                   disabled={savingConfig}
                   onClick={() => void handleSaveConfig(false)}
-                  className="inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-lg border border-zinc-300 bg-zinc-950 px-4 text-sm font-semibold text-zinc-50 transition-[transform,background-color] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50 dark:border-white/15 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                  className="inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-4 text-sm font-semibold text-[#1F1D1A] transition-[transform,background-color] duration-150 ease-out hover:bg-white active:scale-[0.98] disabled:opacity-50 dark:border-white/15 dark:bg-[#262238] dark:text-[#F8F5EF]"
                 >
                   Save Cycle Info
                 </button>
 
-                <div className="border-t border-zinc-200 pt-4 dark:border-white/10">
+                <div className="border-t border-[#EFE9DF] pt-4 dark:border-white/10">
                   {!confirmReset ? (
                     <button
                       type="button"
                       onClick={() => setConfirmReset(true)}
-                      className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border border-red-500/30 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
+                      className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-xl border border-red-500/30 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
                     >
                       Start New Month (Reset All Points to 0)
                     </button>
                   ) : (
-                    <div className="space-y-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3">
+                    <div className="space-y-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3">
                       <p className="text-xs font-medium text-red-700 dark:text-red-300">
                         Reset all Rangers and Buiras to 0 points for a new
                         month?
@@ -685,14 +685,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                           type="button"
                           disabled={savingConfig}
                           onClick={() => void handleSaveConfig(true)}
-                          className="h-8 flex-1 rounded-md bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-500"
+                          className="h-8 flex-1 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-500"
                         >
                           Confirm Reset
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmReset(false)}
-                          className="h-8 flex-1 rounded-md border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-200"
+                          className="h-8 flex-1 rounded-lg border border-[#E4DDD2] bg-white px-3 text-xs font-semibold text-[#4A453E] dark:border-white/15 dark:bg-[#262238] dark:text-[#D4CEC4]"
                         >
                           Cancel
                         </button>
@@ -705,20 +705,20 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
           </div>
 
           <div className="space-y-5 lg:col-span-8">
-            <section className="rounded-xl border border-zinc-900/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-900/80">
+            <section className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-6 dark:border-white/10 dark:bg-[#1E1B2C]">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-zinc-950 dark:text-zinc-50">
+                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
                     Manage {pluralLabel} &amp; Points
                   </h2>
-                  <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-1 text-xs text-[#615A52] dark:text-[#B8B0C4]">
                     Updates apply immediately to the live public leaderboard.
                   </p>
                 </div>
                 <div className="relative w-full sm:w-64">
                   <MagnifyingGlass
                     size={16}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7C756B]"
                   />
                   <input
                     type="search"
@@ -726,15 +726,15 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={`Filter ${pluralLabel}...`}
                     aria-label={`Filter ${pluralLabel}`}
-                    className="h-9 w-full rounded-lg border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-9 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] pl-9 pr-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
               </div>
 
-              <div className="mt-5 space-y-1.5 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/10 dark:bg-zinc-950/60">
+              <div className="mt-5 space-y-1.5 rounded-2xl border border-[#EFE9DF] bg-[#FAF7F2] p-3.5 dark:border-white/10 dark:bg-[#151221]">
                 <label
                   htmlFor="award-reason"
-                  className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                 >
                   Activity / Reason for Next Point Update (Optional)
                 </label>
@@ -747,13 +747,13 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                       ? "e.g. Iconic Fest Overnight Edit, Club Room Mentor"
                       : "e.g. Moksha Event Coverage, Workshop Poster Design"
                   }
-                  className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
+                  className="h-9 w-full rounded-xl border border-[#E4DDD2] bg-white px-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:outline-none dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
                 />
               </div>
 
               <div className="mt-5 space-y-3">
                 {filteredEntries.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="py-8 text-center text-sm text-[#7C756B] dark:text-[#9890A6]">
                     No {pluralLabel} match your filter. Add one using the form.
                   </p>
                 ) : (
@@ -766,34 +766,34 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     return (
                       <div
                         key={entry.id}
-                        className="rounded-xl border border-zinc-200/90 bg-zinc-50/60 p-4 dark:border-white/10 dark:bg-zinc-950/50"
+                        className="rounded-2xl border border-[#EFE9DF] bg-[#FDFBF7] p-4 dark:border-white/10 dark:bg-[#151221]"
                       >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2.5">
-                              <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-md bg-zinc-200 px-1.5 font-mono text-xs font-bold tabular-nums text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                              <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-lg bg-[#EFE9DF] px-1.5 font-mono text-xs font-bold tabular-nums text-[#4A453E] dark:bg-white/10 dark:text-[#E7E1F2]">
                                 #{idx + 1}
                               </span>
-                              <p className="truncate font-[family-name:var(--font-display)] text-base font-bold text-zinc-950 dark:text-zinc-50">
+                              <p className="truncate text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
                                 {entry.name}
                               </p>
                             </div>
-                            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                            <p className="mt-1 text-xs text-[#615A52] dark:text-[#B8B0C4]">
                               {entry.wing}
                               {entry.batch ? ` - Batch ${entry.batch}` : ""} -
                               Updated {formatRelativeTime(entry.updatedAt)}
                             </p>
                             {buiraNote ? (
-                              <p className="mt-1 text-xs text-zinc-700 dark:text-zinc-300">
+                              <p className="mt-1 text-xs text-[#4A453E] dark:text-[#D4CEC4]">
                                 {buiraNote}
                               </p>
                             ) : null}
                           </div>
 
                           <div className="flex items-center justify-between gap-3 sm:justify-end">
-                            <span className="font-mono text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                            <span className="font-mono text-xl font-bold tabular-nums text-[#E55B3C] dark:text-[#F27A5E]">
                               {entry.points}{" "}
-                              <span className="text-xs font-medium text-zinc-500">
+                              <span className="text-xs font-medium text-[#7C756B]">
                                 pts
                               </span>
                             </span>
@@ -815,7 +815,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                   )
                                 }
                                 aria-label={`Edit ${entry.name}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:border-amber-500/60 hover:text-zinc-950 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E4DDD2] bg-white text-[#4A453E] hover:border-[#CFC5B6] hover:text-[#1F1D1A] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#D4CEC4] dark:hover:text-white"
                               >
                                 <PencilSimple size={15} weight="bold" />
                               </button>
@@ -825,7 +825,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                   type="button"
                                   onClick={() => setConfirmDeleteId(entry.id)}
                                   aria-label={`Remove ${entry.name}`}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:border-red-500/50 hover:text-red-600 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-red-400"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E4DDD2] bg-white text-[#4A453E] hover:border-red-500/50 hover:text-red-600 dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#D4CEC4] dark:hover:text-red-400"
                                 >
                                   <Trash size={15} weight="bold" />
                                 </button>
@@ -844,7 +844,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="h-8 rounded-lg border border-zinc-300 bg-white px-2 text-xs font-medium text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300"
+                                    className="h-8 rounded-lg border border-[#E4DDD2] bg-white px-2 text-xs font-medium text-[#4A453E] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#D4CEC4]"
                                   >
                                     Cancel
                                   </button>
@@ -854,7 +854,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                           </div>
                         </div>
 
-                        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-3 dark:border-white/10">
+                        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#EFE9DF] pt-3 dark:border-white/10">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {QUICK_DELTAS.map((delta) => (
                               <button
@@ -864,10 +864,10 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                 onClick={() =>
                                   void handleAdjustPoints(entry, delta)
                                 }
-                                className={`h-8 rounded-lg px-2.5 font-mono text-xs font-semibold tabular-nums transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] disabled:opacity-50 ${
+                                className={`h-8 rounded-full px-3 font-mono text-xs font-bold tabular-nums transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] disabled:opacity-50 ${
                                   delta > 0
-                                    ? "bg-amber-500/15 text-amber-800 hover:bg-amber-500/25 dark:text-amber-300 dark:hover:bg-amber-500/25"
-                                    : "bg-zinc-200 text-zinc-700 hover:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                    ? "bg-[#FFEBE4] text-[#C94426] hover:bg-[#FFD8CA] dark:bg-[#E55B3C]/20 dark:text-[#F7967D]"
+                                    : "bg-[#EFE9DF] text-[#4A453E] hover:bg-[#E4DDD2] dark:bg-white/10 dark:text-[#D4CEC4]"
                                 }`}
                               >
                                 {delta > 0 ? `+${delta}` : delta}
@@ -896,7 +896,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                               }
                               placeholder="+/- pts"
                               aria-label={`Custom point delta for ${entry.name}`}
-                              className="h-8 w-24 rounded-lg border border-zinc-300 bg-white px-2.5 font-mono text-xs text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
+                              className="h-8 w-24 rounded-xl border border-[#E4DDD2] bg-white px-2.5 font-mono text-xs text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:outline-none dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
                             />
                             <button
                               type="submit"
@@ -905,7 +905,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                                 !customDelta ||
                                 Number(customDelta) === 0
                               }
-                              className="h-8 whitespace-nowrap rounded-lg bg-zinc-950 px-3 text-xs font-semibold text-zinc-50 transition-[transform,background-color] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.97] disabled:opacity-40 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400"
+                              className="h-8 whitespace-nowrap rounded-xl bg-gradient-to-t from-[#26231F] to-[#3B3732] px-3 text-xs font-semibold text-[#FAF7F2] transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.97] disabled:opacity-40 dark:from-[#E55B3C] dark:to-[#F07356] dark:text-white"
                             >
                               Apply
                             </button>
@@ -924,26 +924,26 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
       {editingEntry ? (
         <div
           onClick={() => setEditingEntry(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#16132B]/65 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label={`Edit ${editingEntry.item.name}`}
-            className="w-full max-w-md rounded-xl border border-zinc-900/15 bg-white p-6 shadow-xl dark:border-white/15 dark:bg-zinc-900"
+            className="w-full max-w-md rounded-3xl border border-[#EAE3D8] bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#1E1B2C]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-zinc-950 dark:text-zinc-50">
+              <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
                 Edit {editingEntry.kind === "buira" ? "Buira" : "Ranger"}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingEntry(null)}
                 aria-label="Close edit dialog"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 dark:border-white/10 dark:text-zinc-400"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E6DFD3] text-[#615A52] dark:border-white/10 dark:text-[#B8B0C4]"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             </div>
 
@@ -951,7 +951,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="edit-name"
-                  className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                 >
                   Full Name
                 </label>
@@ -960,7 +960,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                 />
               </div>
 
@@ -968,7 +968,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="edit-wing"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Club Wing
                   </label>
@@ -976,7 +976,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     id="edit-wing"
                     value={editWing}
                     onChange={(e) => setEditWing(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-2.5 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   >
                     {CLUB_WINGS.map((w) => (
                       <option key={w} value={w}>
@@ -989,7 +989,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="edit-batch"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                   >
                     Batch
                   </label>
@@ -997,7 +997,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                     id="edit-batch"
                     value={editBatch}
                     onChange={(e) => setEditBatch(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                   />
                 </div>
               </div>
@@ -1005,7 +1005,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="edit-points"
-                  className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                 >
                   Exact Total Points
                 </label>
@@ -1016,14 +1016,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   required
                   value={editPoints}
                   onChange={(e) => setEditPoints(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 font-mono text-sm text-zinc-950 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-sm text-[#1F1D1A] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="edit-note"
-                  className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  className="block text-xs font-semibold text-[#1F1D1A] dark:text-[#E7E1F2]"
                 >
                   {editingEntry.kind === "buira"
                     ? "Citation / Moment Note"
@@ -1034,7 +1034,7 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
                   placeholder="Reason or citation"
-                  className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
                 />
               </div>
 
@@ -1042,14 +1042,14 @@ export function AdminDashboard({ initialData }: AdminDashboardProps) {
                 <button
                   type="button"
                   onClick={() => setEditingEntry(null)}
-                  className="h-10 flex-1 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-700 dark:border-white/15 dark:bg-zinc-800 dark:text-zinc-200"
+                  className="h-10 flex-1 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] text-sm font-semibold text-[#4A453E] dark:border-white/15 dark:bg-[#262238] dark:text-[#D4CEC4]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busyId === editingEntry.item.id}
-                  className="h-10 flex-1 rounded-lg bg-amber-500 text-sm font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
+                  className="h-10 flex-1 rounded-xl bg-gradient-to-t from-[#26231F] to-[#3B3732] text-sm font-semibold text-[#FAF7F2] hover:opacity-95 disabled:opacity-50 dark:from-[#E55B3C] dark:to-[#F07356] dark:text-white"
                 >
                   Save Changes
                 </button>

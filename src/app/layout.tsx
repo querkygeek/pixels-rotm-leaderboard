@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
-import {
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-  Space_Grotesk,
-} from "next/font/google";
+import { JetBrains_Mono, Lora, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const lora = Lora({
+  variable: "--font-lora",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -27,22 +23,21 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Ranger of the Month | Pixels Club, NIT Agartala",
   description:
-    "Live Ranger of the Month leaderboard for Pixels Club, NIT Agartala. Track monthly contributions, wing rankings, and recent point awards.",
+    "Live Ranger of the Month and Buira of the Month leaderboard for Pixels Club, NIT Agartala.",
 };
 
 const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('pixels-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = saved === 'light' || saved === 'dark' ? saved : (prefersDark ? 'dark' : 'dark');
+    var theme = saved === 'dark' ? 'dark' : 'light';
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
   } catch (e) {
-    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('dark');
   }
 })();
 `;
@@ -56,12 +51,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${lora.variable} ${nunitoSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-[100dvh] flex flex-col selection:bg-amber-500/30 selection:text-amber-950 dark:selection:text-amber-100">
+      <body className="min-h-[100dvh] flex flex-col selection:bg-[#E55B3C]/20 selection:text-[#1F1D1A] dark:selection:text-white">
         {children}
       </body>
     </html>

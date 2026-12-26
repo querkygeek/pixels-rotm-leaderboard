@@ -23,10 +23,10 @@ async function AdminPortalGate() {
 
 function AdminSkeleton() {
   return (
-    <div className="flex min-h-[100dvh] flex-col">
-      <div className="h-16 border-b border-zinc-900/10 bg-stone-100/85 dark:border-white/10 dark:bg-zinc-950/85" />
+    <div className="flex min-h-[100dvh] flex-col px-3 pt-3 sm:px-6">
+      <div className="mx-auto h-14 w-full max-w-6xl animate-pulse rounded-2xl bg-[#EFE9DF] dark:bg-[#1E1B2C]" />
       <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center px-4">
-        <div className="h-80 w-full animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-900" />
+        <div className="h-80 w-full animate-pulse rounded-3xl bg-[#EFE9DF] dark:bg-[#1E1B2C]" />
       </div>
     </div>
   );
