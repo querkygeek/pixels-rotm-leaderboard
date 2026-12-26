@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import NextImage from "next/image";
 import {
   AnimatePresence,
   motion,
@@ -11,7 +12,6 @@ import {
   useTransform,
 } from "motion/react";
 import {
-  Aperture,
   Camera,
   Check,
   Crown,
@@ -182,10 +182,23 @@ export function CollectorCardModal({
         ctx.fill();
       }
 
-      // Top brand header
-      ctx.fillStyle = "#FBC59F";
-      ctx.font = "600 26px ui-monospace, SFMono-Regular, monospace";
-      ctx.fillText("PIXELS CLUB - NIT AGARTALA", 84, 118);
+      // Top brand header with official Pixels emblem
+      try {
+        const logoImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new window.Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = "/images/pixels-mark-white.png";
+        });
+        ctx.drawImage(logoImg, 84, 84, 48, 48);
+        ctx.fillStyle = "#FBC59F";
+        ctx.font = "600 26px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText("PIXELS CLUB - NIT AGARTALA", 148, 118);
+      } catch {
+        ctx.fillStyle = "#FBC59F";
+        ctx.font = "600 26px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText("PIXELS CLUB - NIT AGARTALA", 84, 118);
+      }
 
       ctx.fillStyle = "rgba(255,255,255,0.78)";
       ctx.font = "500 24px ui-monospace, SFMono-Regular, monospace";
@@ -445,8 +458,14 @@ export function CollectorCardModal({
 
                     <div className="relative z-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FBC59F]">
-                          <Aperture size={14} weight="bold" />
+                        <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FBC59F]">
+                          <NextImage
+                            src="/images/pixels-mark-white.png"
+                            alt="Pixels Club"
+                            width={18}
+                            height={18}
+                            className="h-[18px] w-[18px] object-contain"
+                          />
                           <span>Pixels Club NITA</span>
                         </span>
                         <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm">

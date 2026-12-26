@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import Image from "next/image";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import {
   ArrowsClockwise,
@@ -205,9 +206,19 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           <div className="passion-hero-bg mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-12 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:py-16">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FBC59F]">
-                  NIT Agartala - Pixels Club
-                </p>
+                <div className="inline-flex items-center gap-2.5">
+                  <Image
+                    src="/images/pixels-mark-white.png"
+                    alt="Pixels Club emblem"
+                    width={22}
+                    height={22}
+                    className="h-[22px] w-[22px] object-contain"
+                    priority
+                  />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FBC59F]">
+                    NIT Agartala - The Photo-Graphics Club
+                  </p>
+                </div>
                 <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-[-0.025em] text-white sm:text-5xl lg:text-6xl">
                   Ranger of the Month
                 </h1>
@@ -845,13 +856,22 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
         <footer className="px-3 pb-3 sm:px-6">
           <div className="passion-footer-bg mx-auto max-w-6xl rounded-3xl px-6 py-9 text-[#E7E1F2] sm:px-10">
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="font-[family-name:var(--font-display)] text-lg font-semibold text-white">
-                  Pixels Club, NIT Agartala
-                </p>
-                <p className="mt-1 text-xs text-[#C7BED8]">
-                  Ranger of the Month &amp; Buira of the Month ({data.config.cycleTitle})
-                </p>
+              <div className="flex items-center gap-3.5">
+                <Image
+                  src="/images/pixels-mark-white.png"
+                  alt="Pixels Club Logo"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 shrink-0 object-contain"
+                />
+                <div>
+                  <p className="font-[family-name:var(--font-display)] text-lg font-semibold text-white">
+                    Pixels Club, NIT Agartala
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#C7BED8]">
+                    The Photo-Graphics Club - {data.config.cycleTitle}
+                  </p>
+                </div>
               </div>
               <p className="font-mono text-xs text-[#C7BED8]">
                 Live rankings synced from the Admin Portal
