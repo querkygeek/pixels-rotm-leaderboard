@@ -94,7 +94,7 @@ export function PixelsContactSheet({
             <button
               type="button"
               onClick={() => void handleCopyWhatsApp()}
-              className="no-print inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF]"
+              className="no-print inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] dark:hover:bg-[#312C48]"
             >
               {copiedWa ? (
                 <>
@@ -112,7 +112,7 @@ export function PixelsContactSheet({
             <button
               type="button"
               onClick={() => window.print()}
-              className="no-print inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF]"
+              className="no-print inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] dark:hover:bg-[#312C48]"
             >
               <Printer size={14} weight="bold" />
               <span>Poster Print</span>

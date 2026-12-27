@@ -107,6 +107,40 @@ function getCardParamServerSnapshot(): string | null {
   return null;
 }
 
+const EMPTY_PINS: string[] = [];
+let cachedPinsRaw: string | null = null;
+let cachedPinsArr: string[] = EMPTY_PINS;
+
+function subscribePins(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("pixels-pins-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("pixels-pins-change", callback);
+  };
+}
+
+function getPinsSnapshot(): string[] {
+  try {
+    const raw = window.localStorage.getItem("pixels_pinned_rangers");
+    if (raw === cachedPinsRaw) return cachedPinsArr;
+    cachedPinsRaw = raw;
+    if (!raw) {
+      cachedPinsArr = EMPTY_PINS;
+    } else {
+      const parsed = JSON.parse(raw);
+      cachedPinsArr = Array.isArray(parsed) ? parsed : EMPTY_PINS;
+    }
+    return cachedPinsArr;
+  } catch {
+    return EMPTY_PINS;
+  }
+}
+
+function getPinsServerSnapshot(): string[] {
+  return EMPTY_PINS;
+}
+
 export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   const [data, setData] = useState<LeaderboardSnapshot>(initialData);
   const [searchQuery, setSearchQuery] = useState("");
@@ -128,15 +162,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   // Studio 50 Power-Ups State
   const [sortMode, setSortMode] = useState<SortMode>("points");
   const [selectedBatch, setSelectedBatch] = useState<string>("All");
-  const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = window.localStorage.getItem("pixels_pinned_rangers");
-      return raw ? (JSON.parse(raw) as string[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const pinnedIds = useSyncExternalStore(
+    subscribePins,
+    getPinsSnapshot,
+    getPinsServerSnapshot
+  );
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [lut, setLut] = useState<LutPresetId>("default");
   const [accent, setAccent] = useState<AccentPresetId>("coral");
@@ -417,19 +447,24 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     });
   }, [data.logs, data.buiras, activityCategory, activitySearch]);
 
-  const togglePin = useCallback((id: string) => {
-    setPinnedIds((prev) => {
-      const next = prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id];
+  const togglePin = useCallback(
+    (id: string) => {
+      const current = getPinsSnapshot();
+      const next = current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id];
       try {
-        window.localStorage.setItem("pixels_pinned_rangers", JSON.stringify(next));
+        const serialized = JSON.stringify(next);
+        cachedPinsRaw = serialized;
+        cachedPinsArr = next;
+        window.localStorage.setItem("pixels_pinned_rangers", serialized);
+        window.dispatchEvent(new Event("pixels-pins-change"));
       } catch {
         // ignore storage write failures
       }
-      return next;
-    });
-  }, []);
+    },
+    []
+  );
 
   const topThree = rankedRangers.slice(0, 3);
   const currentLeader = rankedRangers[0] ?? null;
@@ -1099,7 +1134,9 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#249A58] opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#249A58]" />
                   </span>
-                  <span>Synced {formatRelativeTime(lastSyncedAt)}</span>
+                  <span suppressHydrationWarning>
+                    Synced {formatRelativeTime(lastSyncedAt)}
+                  </span>
                 </span>
                 {rankedRangers.length >= 2 ? (
                   <button
@@ -1311,8 +1348,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                           : ""
                       } ${
                         isFirst
-                          ? "border-[#F4C4AD] bg-[#FFF8F3] dark:border-[#E55B3C]/40 dark:bg-[#271F2C]"
-                          : "border-[#EFE9DF] bg-[#FDFBF7] hover:border-[#D9CFC1] hover:bg-white dark:border-white/10 dark:bg-[#171424] dark:hover:border-white/20"
+                          ? "border-[#E55B3C]/40 bg-[#271F2C] hover:border-[#E55B3C]/65 hover:bg-[#2F2435]"
+                          : "border-white/10 bg-[#171424] hover:border-white/20 hover:bg-[#1E1B2C]"
                       }`}
                     >
                       <button
@@ -1362,7 +1399,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                                 </span>
                               ) : null}
                               {momentum7d > 0 ? (
-                                <span className="hidden rounded-full bg-[#EAF7EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300 md:inline-flex">
+                                <span
+                                  suppressHydrationWarning
+                                  className="hidden rounded-full bg-[#EAF7EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300 md:inline-flex"
+                                >
                                   +{momentum7d} 7d
                                 </span>
                               ) : null}
@@ -1396,7 +1436,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         </div>
 
                         <div className="flex shrink-0 items-center gap-3">
-                          <span className="hidden font-mono text-xs text-[#7C756B] dark:text-[#9890A6] md:inline">
+                          <span
+                            suppressHydrationWarning
+                            className="hidden font-mono text-xs text-[#7C756B] dark:text-[#9890A6] md:inline"
+                          >
                             {formatRelativeTime(ranger.updatedAt)}
                           </span>
                           <span
@@ -1725,7 +1768,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                       <p className="mt-2.5 text-sm leading-relaxed text-[#4A453E] dark:text-[#D4CEC4]">
                         {log.reason}
                       </p>
-                      <p className="mt-3 font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
+                      <p
+                        suppressHydrationWarning
+                        className="mt-3 font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]"
+                      >
                         {formatRelativeTime(log.createdAt)}
                       </p>
                     </div>

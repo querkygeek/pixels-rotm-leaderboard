@@ -81,7 +81,10 @@ export function SuperlativesSection({
           biggestLog = log;
         }
 
-        const hour = new Date(log.createdAt).getHours();
+        const createdMs = new Date(log.createdAt).getTime();
+        const hour = Number.isNaN(createdMs)
+          ? 12
+          : new Date(createdMs + 330 * 60 * 1000).getUTCHours();
         if (hour >= 21 || hour <= 5) {
           const curLate = lateMap.get(log.rangerId) ?? {
             name: log.rangerName,
