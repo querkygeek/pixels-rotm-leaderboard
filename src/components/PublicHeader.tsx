@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Command, LockKey, Sparkle } from "@phosphor-icons/react";
 import { PixelsBrandMark } from "./PixelsBrandMark";
-import { ThemeToggle } from "./ThemeToggle";
 
 export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
   return (
@@ -57,7 +56,6 @@ export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
             <span>K</span>
           </button>
 
-          <ThemeToggle />
           <Link
             href="/admin"
             className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-t from-[#26231F] to-[#3B3732] px-3.5 text-xs font-semibold text-[#FAF7F2] shadow-sm transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.97] dark:from-[#E55B3C] dark:to-[#F07356] dark:text-white sm:text-sm"

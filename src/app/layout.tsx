@@ -29,15 +29,10 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('pixels-theme');
-    var theme = saved === 'dark' ? 'dark' : 'light';
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    document.documentElement.classList.add('dark');
+    localStorage.setItem('pixels-theme', 'dark');
   } catch (e) {
-    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('dark');
   }
 })();
 `;
@@ -51,12 +46,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${lora.variable} ${nunitoSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${lora.variable} ${nunitoSans.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-[100dvh] flex flex-col selection:bg-[#E55B3C]/20 selection:text-[#1F1D1A] dark:selection:text-white">
+      <body className="min-h-[100dvh] flex flex-col bg-[#12101A] text-[#F8F5EF] selection:bg-[#E55B3C]/25 selection:text-white">
         {children}
       </body>
     </html>

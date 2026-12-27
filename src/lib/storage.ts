@@ -74,6 +74,10 @@ function normalizeLoadedState(raw: PersistedState): PersistedState {
       raw.cheers && typeof raw.cheers === "object"
         ? raw.cheers
         : {},
+    predictions:
+      raw.predictions && typeof raw.predictions === "object"
+        ? raw.predictions
+        : {},
   };
 }
 
@@ -87,6 +91,7 @@ function buildSnapshot(
     buiras: sortByScore(state.buiras ?? []),
     logs: state.logs.slice(0, MAX_LOGS),
     cheers: state.cheers ?? {},
+    predictions: state.predictions ?? {},
     storageBackend: backend,
     persistenceConfigured: backend !== "memory-readonly",
   };
@@ -806,4 +811,42 @@ export async function addCheerToEntry(id: string): Promise<{
   };
   await writePersistedState(nextState);
   return { id, count: nextCount, cheers: nextCheers, persisted: true };
+}
+
+export async function castPredictionVote(id: string): Promise<{
+  id: string;
+  count: number;
+  predictions: Record<string, number>;
+  persisted: boolean;
+} | null> {
+  const { state, backend } = await readPersistedState();
+  const exists =
+    state.rangers.some((r) => r.id === id) ||
+    (state.buiras ?? []).some((b) => b.id === id);
+  if (!exists) return null;
+
+  const nextPredictions = { ...(state.predictions ?? {}) };
+  const nextCount = (nextPredictions[id] ?? 0) + 1;
+  nextPredictions[id] = nextCount;
+
+  if (backend === "memory-readonly") {
+    return {
+      id,
+      count: nextCount,
+      predictions: nextPredictions,
+      persisted: false,
+    };
+  }
+
+  const nextState: PersistedState = {
+    ...state,
+    predictions: nextPredictions,
+  };
+  await writePersistedState(nextState);
+  return {
+    id,
+    count: nextCount,
+    predictions: nextPredictions,
+    persisted: true,
+  };
 }

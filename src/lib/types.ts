@@ -54,6 +54,7 @@ export interface PersistedState {
   buiras?: BuiraEntry[];
   logs: PointLog[];
   cheers?: Record<string, number>;
+  predictions?: Record<string, number>;
   initialized: boolean;
 }
 
@@ -63,6 +64,7 @@ export interface LeaderboardSnapshot {
   buiras: BuiraEntry[];
   logs: PointLog[];
   cheers: Record<string, number>;
+  predictions: Record<string, number>;
   storageBackend:
     | "neon"
     | "upstash"

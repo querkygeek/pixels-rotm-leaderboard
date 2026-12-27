@@ -47,17 +47,7 @@ export function DesignStudioDock({
       if (tag === "input" || tag === "textarea" || tag === "select") return;
 
       const key = e.key.toLowerCase();
-      if (key === "t") {
-        const isDark = document.documentElement.classList.contains("dark");
-        const next = isDark ? "light" : "dark";
-        document.documentElement.classList.toggle("dark", next === "dark");
-        try {
-          localStorage.setItem("pixels-theme", next);
-        } catch {
-          // ignore
-        }
-        window.dispatchEvent(new Event("pixels-theme-change"));
-      } else if (key === "g") {
+      if (key === "g") {
         updateDesignStudioSettings((prev) => ({
           ...prev,
           viewfinderGrid: !prev.viewfinderGrid,

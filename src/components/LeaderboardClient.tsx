@@ -10,10 +10,12 @@ import {
 import Image from "next/image";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import {
+  Aperture,
   ArrowsClockwise,
   ArrowsLeftRight,
   Camera,
   Check,
+  ClockCounterClockwise,
   Crown,
   Heart,
   Lightning,
@@ -23,6 +25,8 @@ import {
   Sliders,
   Sparkle,
   Star,
+  Sword,
+  Target,
   Trophy,
 } from "@phosphor-icons/react";
 import { computeEntryBadges } from "@/lib/badges";
@@ -46,6 +50,12 @@ import {
   CollectorCardModal,
   type SelectedShowcaseEntry,
 } from "./CollectorCardModal";
+import { BountyBoardModal } from "./crazy/BountyBoardModal";
+import { CrowdPredictionsSection } from "./crazy/CrowdPredictionsSection";
+import { ExposureLabModal } from "./crazy/ExposureLabModal";
+import { KnockoutBracketModal } from "./crazy/KnockoutBracketModal";
+import { SuperlativesSection } from "./crazy/SuperlativesSection";
+import { TimeTravelReplayModal } from "./crazy/TimeTravelReplayModal";
 import { DesignAtmosphere } from "./DesignAtmosphere";
 import { DesignStudioDock } from "./DesignStudioDock";
 import { PixelsContactSheet } from "./PixelsContactSheet";
@@ -146,6 +156,12 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
   >("all");
   const [activitySearch, setActivitySearch] = useState("");
   const [showAllLogs, setShowAllLogs] = useState(false);
+
+  // Additional Crazy Interactive Features State
+  const [replayOpen, setReplayOpen] = useState(false);
+  const [bracketOpen, setBracketOpen] = useState(false);
+  const [exposureLabOpen, setExposureLabOpen] = useState(false);
+  const [bountyOpen, setBountyOpen] = useState(false);
 
   const studio = useDesignStudio();
   const shouldReduceMotion = useReducedMotion();
@@ -291,6 +307,32 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     }
   }, []);
 
+  const handlePredictVote = useCallback(async (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      predictions: {
+        ...(prev.predictions ?? {}),
+        [id]: ((prev.predictions ?? {})[id] ?? 0) + 1,
+      },
+    }));
+    try {
+      const res = await fetch("/api/predictions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) return;
+      const payload = (await res.json()) as {
+        predictions?: Record<string, number>;
+      };
+      if (payload.predictions) {
+        setData((prev) => ({ ...prev, predictions: payload.predictions! }));
+      }
+    } catch {
+      // keep optimistic prediction vote count on transient network issue
+    }
+  }, []);
+
   const wings = useMemo(() => {
     const set = new Set<string>(data.rangers.map((r) => r.wing));
     return ["All", ...Array.from(set)];
@@ -361,7 +403,10 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     const q = activitySearch.trim().toLowerCase();
     return data.logs.filter((log) => {
       const isBuira =
-        buiraIds.has(log.rangerId) || log.rangerId.startsWith("buira_");
+        log.category === "buira" ||
+        buiraIds.has(log.rangerId) ||
+        log.rangerId.startsWith("buira_") ||
+        log.rangerName.toLowerCase().includes("(buira)");
       if (activityCategory === "ranger" && isBuira) return false;
       if (activityCategory === "buira" && !isBuira) return false;
       if (!q) return true;
@@ -476,6 +521,30 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
   const paletteActions = useMemo<PaletteAction[]>(
     () => [
+      {
+        id: "open-replay",
+        label: "Rewind the Month: Chronological Race Replay",
+        category: "Crazy Arena",
+        onRun: () => setReplayOpen(true),
+      },
+      {
+        id: "open-bracket",
+        label: "Open Pixels Knockout Tournament Bracket",
+        category: "Crazy Arena",
+        onRun: () => setBracketOpen(true),
+      },
+      {
+        id: "open-exposure-lab",
+        label: "Launch DSLR Manual Exposure Triangle Lab",
+        category: "Crazy Arena",
+        onRun: () => setExposureLabOpen(true),
+      },
+      {
+        id: "open-bounties",
+        label: "Open Steal-#1 Quest & Bounty Board",
+        category: "Crazy Arena",
+        onRun: () => setBountyOpen(true),
+      },
       {
         id: "open-studio-analytics",
         label: "Open Studio: Analytics (Wing War & 28d Heatmap)",
@@ -701,6 +770,38 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   >
                     <Crown size={13} weight="fill" className="text-[#FBC59F]" />
                     <span>Celebrate #1</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReplayOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <ClockCounterClockwise size={13} weight="bold" className="text-[#FBC59F]" />
+                    <span>Rewind Month</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBracketOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <Sword size={13} weight="bold" className="text-[#C9C2FF]" />
+                    <span>Knockout Bracket</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExposureLabOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <Aperture size={13} weight="bold" className="text-emerald-300" />
+                    <span>Exposure Lab</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBountyOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                  >
+                    <Target size={13} weight="bold" className="text-[#F27A5E]" />
+                    <span>Bounty Board</span>
                   </button>
                 </div>
               </div>
@@ -1194,10 +1295,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   }).slice(0, 2);
 
                   return (
-                    <motion.div
+                    <div
                       key={ranger.id}
-                      layout={!shouldReduceMotion}
-                      transition={SPRING_TRANSITION}
                       className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-l-4 transition-[border-color,background-color,opacity] duration-150 ease-out sm:px-4 ${
                         wingMeta.borderLeft
                       } ${
@@ -1317,13 +1416,16 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
                       <button
                         type="button"
-                        onClick={() => togglePin(ranger.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          togglePin(ranger.id);
+                        }}
                         aria-label={
                           isPinned
                             ? `Unpin ${ranger.name}`
                             : `Pin ${ranger.name}`
                         }
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        className={`relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
                           isPinned
                             ? "border-[#E55B3C]/50 bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20"
                             : "border-[#E6DFD3] bg-white text-[#7C756B] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#9890A6]"
@@ -1334,9 +1436,12 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
                       <button
                         type="button"
-                        onClick={() => void handleCheer(ranger.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleCheer(ranger.id);
+                        }}
                         aria-label={`Cheer for ${ranger.name}`}
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#E6DFD3] bg-white px-2.5 font-mono text-xs font-semibold text-[#615A52] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#E55B3C]/60 hover:text-[#E55B3C] active:scale-[0.94] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+                        className="relative z-10 inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#E6DFD3] bg-white px-2.5 font-mono text-xs font-semibold text-[#615A52] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#E55B3C]/60 hover:text-[#E55B3C] active:scale-[0.94] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
                       >
                         <Heart
                           size={13}
@@ -1345,7 +1450,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         />
                         <span className="tabular-nums">{cheersCount}</span>
                       </button>
-                    </motion.div>
+                    </div>
                   );
                 })
               )}
@@ -1514,6 +1619,22 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
             )}
           </div>
         </section>
+
+        {/* Live Crowd Predictions & Club Superlatives */}
+        <CrowdPredictionsSection
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          predictions={data.predictions ?? {}}
+          onVote={handlePredictVote}
+        />
+
+        <SuperlativesSection
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          logs={data.logs}
+          cheers={data.cheers ?? {}}
+          predictions={data.predictions ?? {}}
+        />
 
         {/* Recent Point Activity Feed */}
         <section id="activity" className="py-14">
@@ -1836,6 +1957,36 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
         <ShutterConfettiBurst burstKey={burstKey} />
         <ConfettiOverlay burstKey={confettiKey} />
+
+        <TimeTravelReplayModal
+          open={replayOpen}
+          onClose={() => setReplayOpen(false)}
+          rangers={rankedRangers}
+          logs={data.logs}
+          cycleTitle={data.config.cycleTitle}
+        />
+
+        <KnockoutBracketModal
+          open={bracketOpen}
+          onClose={() => setBracketOpen(false)}
+          rangers={rankedRangers}
+          buiras={rankedBuiras}
+          cheers={data.cheers ?? {}}
+          predictions={data.predictions ?? {}}
+          onCelebrate={triggerCelebrate}
+        />
+
+        <ExposureLabModal
+          open={exposureLabOpen}
+          onClose={() => setExposureLabOpen(false)}
+        />
+
+        <BountyBoardModal
+          open={bountyOpen}
+          onClose={() => setBountyOpen(false)}
+          rangers={rankedRangers}
+        />
+
         <DesignStudioDock onOpenWrapped={() => setWrappedOpen(true)} />
       </div>
     </MotionConfig>

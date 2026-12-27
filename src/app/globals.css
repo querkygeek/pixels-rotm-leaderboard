@@ -3,15 +3,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --surface-canvas: #fdfbf7;
-  --surface-foundation: #f7f3ec;
-  --surface-elevated: #ffffff;
-  --border-hairline: rgba(31, 29, 26, 0.09);
-  --text-primary: #1f1d1a;
-  --text-secondary: #4a453e;
-  --text-muted: #7c756b;
-  --accent-coral: #e55b3c;
-  --accent-coral-soft: rgba(229, 91, 60, 0.12);
+  --surface-canvas: #12101a;
+  --surface-foundation: #191625;
+  --surface-elevated: #1e1b2c;
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --text-primary: #f8f5ef;
+  --text-secondary: #d4cec4;
+  --text-muted: #9890a6;
+  --accent-coral: #f06e50;
+  --accent-coral-soft: rgba(240, 110, 80, 0.16);
   --studio-accent: #e55b3c;
   --studio-accent-secondary: #f59e6c;
 }

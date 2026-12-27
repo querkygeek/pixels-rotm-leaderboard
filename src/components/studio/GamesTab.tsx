@@ -43,6 +43,9 @@ export function GamesTab({
   }, [snapshot.rangers, snapshot.buiras]);
 
   const [pairIndices, setPairIndices] = useState<[number, number]>([0, 1]);
+  const [mysteryIdx, setMysteryIdx] = useState(0);
+  const [mysteryAnswer, setMysteryAnswer] = useState<string | null>(null);
+  const [mysteryStreak, setMysteryStreak] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState<number>(() => {
     if (typeof window === "undefined") return 0;
@@ -338,7 +341,85 @@ export function GamesTab({
         </div>
       </div>
 
-      {/* 4. Campus Photo Challenge, Nickname & Buira Quote Generators */}
+      {/* 4. Mystery Member Detective */}
+      {allPlayers.length >= 2 ? (
+        <div className="rounded-2xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#151221]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="font-[family-name:var(--font-display)] text-base font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
+                Mystery Member Detective
+              </h4>
+              <p className="text-xs text-[#615A52] dark:text-[#B8B0C4]">
+                Match the telemetry dossier to the right Pixels member · Streak: {mysteryStreak}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMysteryAnswer(null);
+                setMysteryIdx((idx) => (idx + 1) % allPlayers.length);
+              }}
+              className="h-8 rounded-full border border-[#E4DDD2] px-3 text-xs font-semibold text-[#4A453E] dark:border-white/15 dark:text-[#D4CEC4]"
+            >
+              Next Clues
+            </button>
+          </div>
+          {(() => {
+            const target = allPlayers[mysteryIdx % allPlayers.length];
+            const options = allPlayers.slice(0, 4);
+            if (!options.some((o) => o.id === target.id)) {
+              options[options.length - 1] = target;
+            }
+            const sortedOpts = [...options].sort((a, b) =>
+              a.name.localeCompare(b.name)
+            );
+            return (
+              <div className="mt-3 space-y-3">
+                <div className="flex flex-wrap gap-2 rounded-xl border border-[#EAE3D8] bg-[#FAF7F2] px-3.5 py-2.5 font-mono text-xs text-[#1F1D1A] dark:border-white/10 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]">
+                  <span>Division: {target.label}</span>
+                  <span>· Wing: {target.wing}</span>
+                  <span>· Batch: {target.batch || "Open"}</span>
+                  <span>· Score: {target.points} pts</span>
+                  <span>· Initials: {target.name.split(" ").map((w) => w[0]).join("")}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {sortedOpts.map((opt) => {
+                    const picked = mysteryAnswer === opt.id;
+                    const isRight = opt.id === target.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          if (mysteryAnswer) return;
+                          setMysteryAnswer(opt.id);
+                          if (isRight) {
+                            playSuccessChime(soundEnabled);
+                            setMysteryStreak((s) => s + 1);
+                          } else {
+                            setMysteryStreak(0);
+                          }
+                        }}
+                        className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                          mysteryAnswer && isRight
+                            ? "border-[#1D7A46] bg-[#EAF7EF] text-[#1D7A46] dark:bg-emerald-500/20 dark:text-emerald-300"
+                            : picked && !isRight
+                              ? "border-rose-500 bg-rose-500/15 text-rose-400"
+                              : "border-[#E4DDD2] bg-[#FAF7F2] text-[#1F1D1A] hover:border-[#E55B3C] dark:border-white/10 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
+                        }`}
+                      >
+                        {opt.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      ) : null}
+
+      {/* 5. Campus Photo Challenge, Nickname & Buira Quote Generators */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="flex flex-col justify-between rounded-2xl border border-[#EAE3D8] bg-white p-4 dark:border-white/10 dark:bg-[#151221]">
           <div>
