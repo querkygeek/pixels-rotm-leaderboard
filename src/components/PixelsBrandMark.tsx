@@ -31,7 +31,7 @@ export function PixelsBrandMark() {
         <span className="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-[#1F1D1A] dark:text-[#F8F5EF]">
           pixels
         </span>
-        <span className="mt-0.5 font-mono text-[10px] font-medium text-[#7C756B] dark:text-[#9890A6]">
+        <span className="mt-0.5 whitespace-nowrap font-mono text-[10px] font-medium text-[#7C756B] dark:text-[#9890A6]">
           NIT Agartala
         </span>
       </span>

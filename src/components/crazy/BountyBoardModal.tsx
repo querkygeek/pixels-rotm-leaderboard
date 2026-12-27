@@ -90,17 +90,17 @@ export function BountyBoardModal({
         aria-label="Pixels Quest & Bounty Board"
         className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#EAE3D8] bg-[#FDFBF7] shadow-2xl dark:border-white/15 dark:bg-[#1A1727]"
       >
-        <div className="flex items-center justify-between border-b border-[#EAE3D8] bg-white px-5 py-4 dark:border-white/10 dark:bg-[#151221]">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF7EF] text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300">
+        <div className="flex items-center justify-between gap-2 border-b border-[#EAE3D8] bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151221] sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF7EF] text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300">
               <Target size={18} weight="bold" />
             </span>
-            <div>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+            <div className="min-w-0">
+              <h3 className="truncate font-[family-name:var(--font-display)] text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-lg">
                 Steal #1 Quest &amp; Bounty Board
               </h3>
-              <p className="font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
-                Stack Pixels Club missions and calculate your exact climb
+              <p className="truncate font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
+                Stack Pixels Club missions and calculate your climb
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export function BountyBoardModal({
             type="button"
             onClick={onClose}
             aria-label="Close Bounty Board"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
           >
             <X size={15} weight="bold" />
           </button>

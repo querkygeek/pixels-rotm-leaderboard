@@ -152,16 +152,16 @@ export function TimeTravelReplayModal({
         aria-label="Time-Travel Leaderboard Replay"
         className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#EAE3D8] bg-[#FDFBF7] shadow-2xl dark:border-white/15 dark:bg-[#1A1727]"
       >
-        <div className="flex items-center justify-between border-b border-[#EAE3D8] bg-white px-5 py-4 dark:border-white/10 dark:bg-[#151221]">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20">
+        <div className="flex items-center justify-between gap-3 border-b border-[#EAE3D8] bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151221] sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20">
               <ClockCounterClockwise size={18} weight="bold" />
             </span>
-            <div>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+            <div className="min-w-0">
+              <h3 className="truncate font-[family-name:var(--font-display)] text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-lg">
                 Rewind the Month Replay
               </h3>
-              <p className="font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
+              <p className="truncate font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
                 Frame {safeIdx + 1} of {frames.length} · {frame?.stepLabel}
               </p>
             </div>
@@ -170,7 +170,7 @@ export function TimeTravelReplayModal({
             type="button"
             onClick={onClose}
             aria-label="Close Replay"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
           >
             <X size={16} weight="bold" />
           </button>
@@ -216,7 +216,7 @@ export function TimeTravelReplayModal({
                         setPlaying(false);
                         setFrameIdx(0);
                       }}
-                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[#E4DDD2] px-3 font-mono text-xs font-semibold text-[#4A453E] dark:border-white/15 dark:text-[#D4CEC4]"
+                      className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full border border-[#E4DDD2] px-3 font-mono text-xs font-semibold text-[#4A453E] dark:border-white/15 dark:text-[#D4CEC4]"
                     >
                       <SkipBack size={13} weight="bold" />
                       <span>Start</span>
@@ -228,7 +228,7 @@ export function TimeTravelReplayModal({
                         setPlaying((p) => !p);
                       }}
                       disabled={frames.length <= 1}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E55B3C] px-4 font-mono text-xs font-bold text-white disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E55B3C] px-4 font-mono text-xs font-bold text-white disabled:opacity-50"
                     >
                       {playing ? <Pause size={13} weight="fill" /> : <Play size={13} weight="fill" />}
                       <span>{playing ? "Pause" : "Play Replay"}</span>
@@ -239,7 +239,7 @@ export function TimeTravelReplayModal({
                         setPlaying(false);
                         setFrameIdx(frames.length - 1);
                       }}
-                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[#E4DDD2] px-3 font-mono text-xs font-semibold text-[#4A453E] dark:border-white/15 dark:text-[#D4CEC4]"
+                      className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full border border-[#E4DDD2] px-3 font-mono text-xs font-semibold text-[#4A453E] dark:border-white/15 dark:text-[#D4CEC4]"
                     >
                       <SkipForward size={13} weight="bold" />
                       <span>Live</span>
@@ -249,7 +249,7 @@ export function TimeTravelReplayModal({
                   <button
                     type="button"
                     onClick={() => setFast((f) => !f)}
-                    className={`inline-flex h-8 items-center gap-1 rounded-full px-3 font-mono text-xs font-bold ${
+                    className={`inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 font-mono text-xs font-bold ${
                       fast
                         ? "bg-[#1F1D1A] text-white dark:bg-[#4B3FA3]"
                         : "border border-[#E4DDD2] text-[#615A52] dark:border-white/15 dark:text-[#B8B0C4]"

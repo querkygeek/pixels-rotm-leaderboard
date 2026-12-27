@@ -157,12 +157,12 @@ export function StudioDrawerModal({
         className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#EAE3D8] bg-[#FDFBF7] shadow-2xl dark:border-white/15 dark:bg-[#1A1727]"
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE3D8] bg-white px-5 py-4 dark:border-white/10 dark:bg-[#151221]">
-          <div>
-            <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#EAE3D8] bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151221] sm:px-5 sm:py-4">
+          <div className="min-w-0">
+            <h3 className="truncate font-[family-name:var(--font-display)] text-lg font-semibold text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-xl">
               Pixels Studio - 50 Power-Ups
             </h3>
-            <p className="text-xs text-[#615A52] dark:text-[#B8B0C4]">
+            <p className="truncate text-xs text-[#615A52] dark:text-[#B8B0C4]">
               Analytics, camera FX, mini-games, QR studio, and exports.
             </p>
           </div>
@@ -170,14 +170,14 @@ export function StudioDrawerModal({
             type="button"
             onClick={onClose}
             aria-label="Close Studio"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#4A453E] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#4A453E] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
           >
             <X size={15} weight="bold" />
           </button>
         </div>
 
         {/* Tab Strip */}
-        <div className="flex flex-wrap gap-1.5 border-b border-[#EAE3D8] bg-[#FAF7F2] px-5 py-2.5 dark:border-white/10 dark:bg-[#12101D]">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-[#EAE3D8] bg-[#FAF7F2] px-4 py-2.5 dark:border-white/10 dark:bg-[#12101D] sm:flex-wrap sm:px-5">
           {[
             { id: "analytics" as const, label: "Analytics & Heatmap", Icon: ChartBar },
             { id: "games" as const, label: "Arcade & Generators", Icon: GameController },
@@ -188,7 +188,7 @@ export function StudioDrawerModal({
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors ${
                 activeTab === id
                   ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
                   : "text-[#615A52] hover:bg-white dark:text-[#B8B0C4] dark:hover:bg-white/10"

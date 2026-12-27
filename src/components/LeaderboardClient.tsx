@@ -728,11 +728,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
         }}
       >
         {/* Passionfroot-inspired Starry Twilight-to-Sunset Hero + Torn Paper Zine Edge */}
-        <section id="hero-spotlight" className="px-3 pt-4 sm:px-6">
-          <div className="passion-hero-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 pb-16 pt-12 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:pb-20 md:pt-16">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <section id="hero-spotlight" className="px-3 pt-3 sm:px-6 sm:pt-4">
+          <div className="passion-hero-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-4 pb-12 pt-8 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:pb-20 md:pt-16">
+            <div className="grid grid-cols-1 items-center gap-7 sm:gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <div className="inline-flex items-center gap-2.5">
                     <Image
                       src="/images/pixels-mark-white.png"
@@ -742,42 +742,42 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                       className="h-[22px] w-[22px] object-contain"
                       priority
                     />
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FBC59F]">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FBC59F] sm:text-xs sm:tracking-[0.18em]">
                       NIT Agartala - The Photo-Graphics Club
                     </p>
                   </div>
                   <LiveCycleClock cycleTitle={data.config.cycleTitle} />
                 </div>
-                <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-[-0.025em] text-white sm:text-5xl lg:text-6xl">
+                <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[-0.025em] text-white sm:text-5xl lg:text-6xl">
                   Ranger of the Month
                 </h1>
-                <p className="mt-4 max-w-[50ch] text-base leading-relaxed text-[#E7E1F2] sm:text-lg">
+                <p className="mt-3 max-w-[50ch] text-sm leading-relaxed text-[#E7E1F2] sm:mt-4 sm:text-lg">
                   {data.config.subtitle}
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                   <a
                     href="#standings"
-                    className="pixels-zine-tag inline-flex h-11 items-center gap-2 whitespace-nowrap bg-[#FA7B0B] px-5 text-sm font-bold text-white shadow-md"
+                    className="pixels-zine-tag inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap bg-[#FA7B0B] px-4 text-xs font-bold text-white shadow-md sm:px-5 sm:text-sm"
                   >
-                    <Trophy size={17} weight="bold" className="text-white" />
+                    <Trophy size={16} weight="bold" className="shrink-0 text-white" />
                     <span>Explore Standings</span>
                   </a>
                   <a
                     href="#buira"
-                    className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-5 text-sm font-semibold text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out hover:bg-white/20 active:scale-[0.97]"
+                    className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out hover:bg-white/20 active:scale-[0.97] sm:px-5 sm:text-sm"
                   >
-                    <Medal size={17} weight="bold" />
+                    <Medal size={16} weight="bold" className="shrink-0" />
                     <span>Buira of the Month</span>
                   </a>
                 </div>
 
-                {/* Crazy Features Quick-Launch Bar */}
-                <div className="mt-4 flex flex-wrap items-center gap-2">
+                {/* Crazy Features Quick-Launch Rail (1-row horizontal swipe on mobile) */}
+                <div className="no-scrollbar -mx-1 mt-4 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                   <button
                     type="button"
                     onClick={() => setWrappedOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-[#FBC59F] backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-[#FBC59F] backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <Sparkle size={13} weight="fill" />
                     <span>Pixels Wrapped</span>
@@ -785,7 +785,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setSimulatorOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <Sliders size={13} weight="bold" />
                     <span>Rank Simulator</span>
@@ -793,7 +793,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setTvOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <MonitorPlay size={13} weight="bold" />
                     <span>TV Stage</span>
@@ -801,7 +801,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={triggerCelebrate}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <Crown size={13} weight="fill" className="text-[#FBC59F]" />
                     <span>Celebrate #1</span>
@@ -809,7 +809,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setReplayOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <ClockCounterClockwise size={13} weight="bold" className="text-[#FBC59F]" />
                     <span>Rewind Month</span>
@@ -817,7 +817,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setBracketOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <Sword size={13} weight="bold" className="text-[#C9C2FF]" />
                     <span>Knockout Bracket</span>
@@ -825,7 +825,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setExposureLabOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <Aperture size={13} weight="bold" className="text-emerald-300" />
                     <span>Exposure Lab</span>
@@ -833,7 +833,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setBountyOpen(true)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:h-8 sm:px-3"
                   >
                     <Target size={13} weight="bold" className="text-[#F27A5E]" />
                     <span>Bounty Board</span>
@@ -853,7 +853,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         rank: 1,
                       })
                     }
-                    className="group relative w-full rounded-2xl border border-[#EAE3D8] bg-white p-6 text-left text-[#1F1D1A] shadow-[0_20px_44px_rgba(18,16,36,0.3)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
+                    className="group relative w-full rounded-2xl border border-[#EAE3D8] bg-white p-5 text-left text-[#1F1D1A] shadow-[0_20px_44px_rgba(18,16,36,0.3)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] dark:border-white/15 dark:bg-[#1E1B2C] dark:text-[#F8F5EF] sm:p-6"
                   >
                     <JaggedCutoutOutline tone="white" />
                     {/* Viewfinder Corner Reticles */}
@@ -862,12 +862,12 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 border-b-2 border-l-2 border-[#E55B3C]/40 transition-all group-hover:bottom-2 group-hover:left-2 group-hover:border-[#E55B3C]" />
                     <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b-2 border-r-2 border-[#E55B3C]/40 transition-all group-hover:bottom-2 group-hover:right-2 group-hover:border-[#E55B3C]" />
 
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEBE4] px-3 py-1 font-mono text-xs font-semibold text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D]">
-                        <Crown size={14} weight="fill" />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFEBE4] px-3 py-1 font-mono text-[11px] font-semibold text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D] sm:text-xs">
+                        <Crown size={13} weight="fill" />
                         <span>Current #1 Ranger</span>
                       </span>
-                      <span className="font-mono text-xs font-medium text-[#7C756B] dark:text-[#9890A6]">
+                      <span className="whitespace-nowrap font-mono text-[11px] font-medium text-[#7C756B] dark:text-[#9890A6] sm:text-xs">
                         {data.config.cycleTitle}
                       </span>
                     </div>
@@ -1142,7 +1142,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setCompareOpen((prev) => !prev)}
-                    className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-mono text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
+                    className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-mono text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
                       compareOpen
                         ? "bg-[#E55B3C] text-white"
                         : "border border-[#E4DDD2] bg-white text-[#4A453E] hover:border-[#C9BFAF] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
@@ -1155,7 +1155,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 <button
                   type="button"
                   onClick={() => void refreshLeaderboard(true)}
-                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E4DDD2] bg-white px-3.5 font-mono text-xs font-semibold text-[#4A453E] transition-[transform,border-color] duration-150 ease-out hover:border-[#C9BFAF] hover:text-[#1F1D1A] active:scale-[0.97] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] dark:hover:text-white"
+                  className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E4DDD2] bg-white px-3.5 font-mono text-xs font-semibold text-[#4A453E] transition-[transform,border-color] duration-150 ease-out hover:border-[#C9BFAF] hover:text-[#1F1D1A] active:scale-[0.97] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] dark:hover:text-white"
                 >
                   <ArrowsClockwise
                     size={13}
@@ -1175,8 +1175,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
               />
             ) : null}
 
-            <div className="mt-6 flex flex-col gap-3">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="mt-5 flex flex-col gap-3 sm:mt-6">
+              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="relative w-full lg:max-w-sm">
                   <MagnifyingGlass
                     size={16}
@@ -1187,13 +1187,13 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Ranger name, wing, or batch... (/)"
+                    placeholder="Search name, wing, or batch..."
                     aria-label="Search Rangers"
                     className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] pl-10 pr-4 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#151221] dark:text-[#F8F5EF] dark:placeholder:text-[#9890A6]"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
                   <label className="sr-only" htmlFor="standings-sort-select">
                     Sort Rangers
                   </label>
@@ -1201,7 +1201,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     id="standings-sort-select"
                     value={sortMode}
                     onChange={(e) => setSortMode(e.target.value as SortMode)}
-                    className="h-9 rounded-full border border-[#E6DFD3] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] focus:border-[#E55B3C] focus:outline-none dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF]"
+                    className="h-10 w-full rounded-full border border-[#E6DFD3] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] focus:border-[#E55B3C] focus:outline-none dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] sm:h-9 sm:w-auto"
                   >
                     <option value="points">Sort: Points</option>
                     <option value="momentum">Sort: 7d Momentum</option>
@@ -1213,7 +1213,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   <button
                     type="button"
                     onClick={() => setPinnedOnly((p) => !p)}
-                    className={`inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${
+                    className={`inline-flex h-10 w-full items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:h-9 sm:w-auto ${
                       pinnedOnly
                         ? "bg-[#E55B3C] text-white"
                         : "border border-[#E6DFD3] bg-[#FAF7F2] text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
@@ -1225,8 +1225,8 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
                   {wings.map((wing) => {
                     const active = selectedWing === wing;
                     return (
@@ -1234,7 +1234,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         key={wing}
                         type="button"
                         onClick={() => setSelectedWing(wing)}
-                        className={`h-8 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
+                        className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] sm:h-8 sm:px-3 ${
                           active
                             ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
                             : "border border-[#E6DFD3] bg-[#FAF7F2] text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
@@ -1247,7 +1247,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                 </div>
 
                 {batches.length > 1 ? (
-                  <div className="flex flex-wrap items-center gap-1">
+                  <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
                     {batches.map((batch) => {
                       const active = selectedBatch === batch;
                       return (
@@ -1255,7 +1255,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                           key={batch}
                           type="button"
                           onClick={() => setSelectedBatch(batch)}
-                          className={`h-7 whitespace-nowrap rounded-full px-2.5 font-mono text-[11px] font-semibold transition-colors ${
+                          className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3 font-mono text-[11px] font-semibold transition-colors sm:h-7 sm:px-2.5 ${
                             active
                               ? "bg-[#4B3FA3] text-white"
                               : "border border-[#E6DFD3] bg-white text-[#615A52] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#151221] dark:text-[#B8B0C4]"
@@ -1334,14 +1334,14 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   return (
                     <div
                       key={ranger.id}
-                      className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-l-4 transition-[border-color,background-color,opacity] duration-150 ease-out sm:px-4 ${
+                      className={`flex w-full flex-col gap-2.5 rounded-2xl border border-l-4 transition-[border-color,background-color,opacity] duration-150 ease-out sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:px-4 ${
                         wingMeta.borderLeft
                       } ${
                         effectiveDensity === "compact"
-                          ? "px-3 py-1.5"
+                          ? "px-3 py-2 sm:py-1.5"
                           : effectiveDensity === "showcase"
-                            ? "px-4 py-4"
-                            : "px-3 py-2.5"
+                            ? "px-3.5 py-3.5 sm:px-4 sm:py-4"
+                            : "px-3 py-3 sm:py-2.5"
                       } ${
                         spotlightFocus && ranger.rank > 3
                           ? "opacity-45 hover:opacity-100"
@@ -1361,11 +1361,11 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                             rank: ranger.rank,
                           })
                         }
-                        className="flex min-w-0 flex-1 items-center justify-between gap-3 py-1 text-left focus:outline-none"
+                        className="flex w-full min-w-0 flex-1 items-center justify-between gap-2.5 py-0.5 text-left focus:outline-none sm:gap-3 sm:py-1"
                       >
-                        <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4">
                           <span
-                            className={`inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums ${
+                            className={`inline-flex h-8 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums sm:w-10 ${
                               isFirst
                                 ? "text-white"
                                 : ranger.rank <= 3
@@ -1388,9 +1388,9 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                             tone={isFirst ? "coral" : "neutral"}
                           />
 
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <p className="truncate text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+                              <p className="truncate text-[15px] font-bold text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-base">
                                 {ranger.name}
                               </p>
                               {topMilestone ? (
@@ -1443,7 +1443,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                             {formatRelativeTime(ranger.updatedAt)}
                           </span>
                           <span
-                            className={`min-w-[74px] text-right font-mono text-lg font-bold tabular-nums ${
+                            className={`text-right font-mono text-base font-bold tabular-nums sm:min-w-[74px] sm:text-lg ${
                               isFirst
                                 ? "text-[#E55B3C] dark:text-[#F27A5E]"
                                 : "text-[#1F1D1A] dark:text-[#F8F5EF]"
@@ -1457,42 +1457,62 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         </div>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          togglePin(ranger.id);
-                        }}
-                        aria-label={
-                          isPinned
-                            ? `Unpin ${ranger.name}`
-                            : `Pin ${ranger.name}`
-                        }
-                        className={`relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                          isPinned
-                            ? "border-[#E55B3C]/50 bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20"
-                            : "border-[#E6DFD3] bg-white text-[#7C756B] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#9890A6]"
-                        }`}
-                      >
-                        <Star size={13} weight={isPinned ? "fill" : "bold"} />
-                      </button>
+                      <div className="flex items-center justify-between gap-2 pl-11 sm:shrink-0 sm:justify-end sm:pl-0">
+                        <div className="flex flex-wrap items-center gap-1 sm:hidden">
+                          {topMilestone ? (
+                            <span className="rounded-full bg-[#2D274A] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C9C2FF]">
+                              {topMilestone.code}
+                            </span>
+                          ) : null}
+                          {momentum7d > 0 ? (
+                            <span
+                              suppressHydrationWarning
+                              className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300"
+                            >
+                              +{momentum7d} 7d
+                            </span>
+                          ) : null}
+                        </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void handleCheer(ranger.id);
-                        }}
-                        aria-label={`Cheer for ${ranger.name}`}
-                        className="relative z-10 inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#E6DFD3] bg-white px-2.5 font-mono text-xs font-semibold text-[#615A52] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#E55B3C]/60 hover:text-[#E55B3C] active:scale-[0.94] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
-                      >
-                        <Heart
-                          size={13}
-                          weight={cheersCount > 0 ? "fill" : "bold"}
-                          className={cheersCount > 0 ? "text-[#E55B3C]" : ""}
-                        />
-                        <span className="tabular-nums">{cheersCount}</span>
-                      </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              togglePin(ranger.id);
+                            }}
+                            aria-label={
+                              isPinned
+                                ? `Unpin ${ranger.name}`
+                                : `Pin ${ranger.name}`
+                            }
+                            className={`relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-8 sm:w-8 ${
+                              isPinned
+                                ? "border-[#E55B3C]/50 bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20"
+                                : "border-[#E6DFD3] bg-white text-[#7C756B] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#9890A6]"
+                            }`}
+                          >
+                            <Star size={14} weight={isPinned ? "fill" : "bold"} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleCheer(ranger.id);
+                            }}
+                            aria-label={`Cheer for ${ranger.name}`}
+                            className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-[#E6DFD3] bg-white px-3 font-mono text-xs font-semibold text-[#615A52] transition-[transform,border-color,color] duration-150 ease-out hover:border-[#E55B3C]/60 hover:text-[#E55B3C] active:scale-[0.94] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] sm:h-8 sm:px-2.5"
+                          >
+                            <Heart
+                              size={14}
+                              weight={cheersCount > 0 ? "fill" : "bold"}
+                              className={cheersCount > 0 ? "text-[#E55B3C]" : ""}
+                            />
+                            <span className="tabular-nums">{cheersCount}</span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   );
                 })
@@ -1693,22 +1713,22 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
               </div>
 
               {data.logs.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                   <input
                     type="search"
                     value={activitySearch}
                     onChange={(e) => setActivitySearch(e.target.value)}
                     placeholder="Filter logs..."
                     aria-label="Filter point award logs"
-                    className="h-8 w-44 rounded-full border border-[#E4DDD2] bg-white px-3 text-xs text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:outline-none dark:border-white/10 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
+                    className="h-10 w-full rounded-full border border-[#E4DDD2] bg-white px-3.5 text-xs text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:outline-none dark:border-white/10 dark:bg-[#1E1B2C] dark:text-[#F8F5EF] sm:h-9 sm:w-44"
                   />
-                  <div className="inline-flex rounded-full border border-[#E4DDD2] bg-white p-0.5 dark:border-white/10 dark:bg-[#1E1B2C]">
+                  <div className="inline-flex w-fit rounded-full border border-[#E4DDD2] bg-white p-0.5 dark:border-white/10 dark:bg-[#1E1B2C]">
                     {(["all", "ranger", "buira"] as const).map((cat) => (
                       <button
                         key={cat}
                         type="button"
                         onClick={() => setActivityCategory(cat)}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
+                        className={`h-8 rounded-full px-3.5 text-xs font-semibold capitalize ${
                           activityCategory === cat
                             ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
                             : "text-[#615A52] dark:text-[#B8B0C4]"
@@ -1782,7 +1802,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     <button
                       type="button"
                       onClick={() => setShowAllLogs((v) => !v)}
-                      className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-mono text-xs font-semibold text-white hover:bg-white/20"
+                      className="h-10 rounded-full border border-white/20 bg-white/10 px-5 font-mono text-xs font-semibold text-white hover:bg-white/20 sm:h-9"
                     >
                       {showAllLogs
                         ? "Collapse to Top 6"
@@ -1841,7 +1861,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
         {/* Passionfroot-inspired Dusk Atmospheric Footer */}
         <footer className="px-3 pb-3 sm:px-6">
-          <div className="passion-footer-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 pb-9 pt-12 text-[#E7E1F2] sm:px-10">
+          <div className="passion-footer-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-5 pb-24 pt-12 text-[#E7E1F2] sm:px-10 sm:pb-9">
             <TornPaperEdge
               flip
               className="absolute left-0 right-0 top-0 text-[#FDFBF7] dark:text-[#12101A]"
@@ -1881,7 +1901,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                         onClick={() => void handleCopyHex(hex)}
                         title={`Copy ${hex}`}
                         aria-label={`Copy brand hex ${hex}`}
-                        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 transition-transform hover:scale-125"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 transition-transform hover:scale-125 sm:h-5 sm:w-5"
                         style={{ backgroundColor: hex }}
                       >
                         {copiedHex === hex ? (

@@ -143,8 +143,8 @@ export function SuperlativesSection({
   if (allMembers.length === 0) return null;
 
   return (
-    <section id="superlatives" className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
-      <div className="rounded-3xl border border-[#EAE3D8] bg-[#FAF7F2] p-5 dark:border-white/10 dark:bg-[#171424] sm:p-8">
+    <section id="superlatives" className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-6">
+      <div className="rounded-3xl border border-[#EAE3D8] bg-[#FAF7F2] p-4 dark:border-white/10 dark:bg-[#171424] sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFEAFD] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]">
@@ -158,7 +158,7 @@ export function SuperlativesSection({
         </div>
 
         {/* 5 Live Superlative Badges */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-5">
           <SuperlativeTile
             icon={<RocketLaunch size={16} weight="duotone" className="text-[#E55B3C]" />}
             badge="Rocket Climber"
@@ -210,12 +210,12 @@ export function SuperlativesSection({
         {/* Interactive Club Shoutout / Roast Generator */}
         <div className="mt-5 rounded-2xl border border-[#EAE3D8] bg-white p-4 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               <select
                 value={activeMember?.id ?? ""}
                 onChange={(e) => setSelectedMemberId(e.target.value)}
                 aria-label="Choose member for club shoutout"
-                className="h-9 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
+                className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF] sm:h-9 sm:w-auto"
               >
                 {allMembers.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -224,11 +224,11 @@ export function SuperlativesSection({
                 ))}
               </select>
 
-              <div className="inline-flex rounded-full border border-[#E4DDD2] bg-[#FAF7F2] p-0.5 dark:border-white/10 dark:bg-[#151221]">
+              <div className="inline-flex w-fit rounded-full border border-[#E4DDD2] bg-[#FAF7F2] p-0.5 dark:border-white/10 dark:bg-[#151221]">
                 <button
                   type="button"
                   onClick={() => setTone("hype")}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  className={`h-8 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold ${
                     tone === "hype"
                       ? "bg-[#E55B3C] text-white"
                       : "text-[#615A52] dark:text-[#B8B0C4]"
@@ -239,7 +239,7 @@ export function SuperlativesSection({
                 <button
                   type="button"
                   onClick={() => setTone("roast")}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  className={`h-8 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold ${
                     tone === "roast"
                       ? "bg-[#1F1D1A] text-white dark:bg-[#4B3FA3]"
                       : "text-[#615A52] dark:text-[#B8B0C4]"
@@ -250,11 +250,11 @@ export function SuperlativesSection({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
               <button
                 type="button"
                 onClick={() => setLineSeed((s) => s + 1)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E4DDD2] bg-[#FAF7F2] px-3.5 font-mono text-xs font-semibold text-[#1F1D1A] hover:border-[#E55B3C] dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF]"
+                className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#E4DDD2] bg-[#FAF7F2] px-3.5 font-mono text-xs font-semibold text-[#1F1D1A] hover:border-[#E55B3C] dark:border-white/15 dark:bg-[#151221] dark:text-[#F8F5EF] sm:h-9"
               >
                 <Shuffle size={13} weight="bold" />
                 <span>Shuffle Line</span>
@@ -262,7 +262,7 @@ export function SuperlativesSection({
               <button
                 type="button"
                 onClick={() => void handleCopyBlurb()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1F1D1A] px-3.5 font-mono text-xs font-semibold text-white dark:bg-[#E55B3C]"
+                className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#1F1D1A] px-3.5 font-mono text-xs font-semibold text-white dark:bg-[#E55B3C] sm:h-9"
               >
                 {copied ? <Check size={13} weight="bold" /> : <Copy size={13} weight="bold" />}
                 <span>{copied ? "Copied!" : "Copy Shoutout"}</span>

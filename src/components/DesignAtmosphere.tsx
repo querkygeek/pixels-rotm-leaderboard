@@ -126,7 +126,7 @@ export function DesignAtmosphere() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Scroll back to top"
-          className="no-print fixed bottom-5 left-5 z-40 inline-flex h-10 items-center gap-2 rounded-full border border-[#E4DDD2] bg-white/95 px-3.5 font-mono text-xs font-bold text-[#1F1D1A] shadow-lg backdrop-blur-md transition-transform hover:-translate-y-0.5 active:scale-[0.96] dark:border-white/15 dark:bg-[#1E1B2C]/95 dark:text-[#F8F5EF]"
+          className="no-print fixed bottom-3 left-3 z-40 inline-flex h-10 items-center gap-2 rounded-full border border-[#E4DDD2] bg-white/95 px-3.5 font-mono text-xs font-bold text-[#1F1D1A] shadow-lg backdrop-blur-md transition-transform hover:-translate-y-0.5 active:scale-[0.96] dark:border-white/15 dark:bg-[#1E1B2C]/95 dark:text-[#F8F5EF] sm:bottom-5 sm:left-5"
         >
           <ArrowUp size={14} weight="bold" className="text-[#E55B3C]" />
           <span className="hidden sm:inline">Top</span>

@@ -140,17 +140,17 @@ export function ExposureLabModal({
         aria-label="Pixels Manual Exposure Triangle Lab"
         className="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#EAE3D8] bg-[#FDFBF7] shadow-2xl dark:border-white/15 dark:bg-[#1A1727]"
       >
-        <div className="flex items-center justify-between border-b border-[#EAE3D8] bg-white px-5 py-4 dark:border-white/10 dark:bg-[#151221]">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20">
+        <div className="flex items-center justify-between gap-2 border-b border-[#EAE3D8] bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151221] sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20">
               <Aperture size={18} weight="bold" />
             </span>
-            <div>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+            <div className="min-w-0">
+              <h3 className="truncate font-[family-name:var(--font-display)] text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-lg">
                 DSLR Exposure Triangle Lab
               </h3>
-              <p className="font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
-                Dial Aperture, Shutter &amp; ISO for NITA campus scenes · Best: {bestScore}%
+              <p className="truncate font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
+                Dial Aperture, Shutter &amp; ISO · Best: {bestScore}%
               </p>
             </div>
           </div>
@@ -158,7 +158,7 @@ export function ExposureLabModal({
             type="button"
             onClick={onClose}
             aria-label="Close Exposure Lab"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
           >
             <X size={15} weight="bold" />
           </button>
@@ -227,7 +227,7 @@ export function ExposureLabModal({
               <button
                 type="button"
                 onClick={handleSnapShot}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E55B3C] px-3.5 font-bold text-white active:scale-[0.96]"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E55B3C] px-3.5 font-bold text-white active:scale-[0.96]"
               >
                 <Camera size={14} weight="bold" />
                 <span>Lock Exposure Score</span>

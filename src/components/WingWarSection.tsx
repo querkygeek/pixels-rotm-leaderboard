@@ -56,8 +56,8 @@ export function WingWarSection({
   if (rangers.length === 0) return null;
 
   return (
-    <section id="wing-war" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
+    <section id="wing-war" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
+      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-4 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEBE4] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D]">
@@ -91,7 +91,7 @@ export function WingWarSection({
           ) : null}
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3.5 lg:grid-cols-3">
           {standings.map((item, idx) => {
             const pct = Math.max(
               item.totalPoints > 0 ? 6 : 0,
@@ -110,7 +110,7 @@ export function WingWarSection({
                     .getElementById("standings")
                     ?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className={`group rounded-2xl border p-4 text-left transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] ${
+                className={`group rounded-2xl border p-3 text-left transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99] sm:p-4 ${
                   isFiltered
                     ? "border-[#E55B3C] bg-[#FFF5EE] dark:border-[#E55B3C] dark:bg-[#291F2C]"
                     : isLeader

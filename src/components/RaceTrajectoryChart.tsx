@@ -89,8 +89,8 @@ export function RaceTrajectoryChart({ rangers, logs }: RaceTrajectoryChartProps)
     padY + innerH - (val / chartData.maxScore) * innerH;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
+    <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
+      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-4 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFEAFD] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]">
@@ -105,7 +105,7 @@ export function RaceTrajectoryChart({ rangers, logs }: RaceTrajectoryChartProps)
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {chartData.series.map((s) => {
               const active = hoveredId === null || hoveredId === s.ranger.id;
               return (
@@ -119,7 +119,7 @@ export function RaceTrajectoryChart({ rangers, logs }: RaceTrajectoryChartProps)
                       prev === s.ranger.id ? null : s.ranger.id
                     )
                   }
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-opacity ${
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-opacity sm:h-8 ${
                     active ? "opacity-100" : "opacity-40"
                   } border-[#EAE3D8] bg-[#FAF7F2] text-[#1F1D1A] dark:border-white/10 dark:bg-[#151221] dark:text-[#F8F5EF]`}
                 >

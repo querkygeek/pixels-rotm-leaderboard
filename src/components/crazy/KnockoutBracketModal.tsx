@@ -202,26 +202,26 @@ export function KnockoutBracketModal({
         aria-label="Pixels Knockout Bracket"
         className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#EAE3D8] bg-[#FDFBF7] shadow-2xl dark:border-white/15 dark:bg-[#1A1727]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE3D8] bg-white px-5 py-4 dark:border-white/10 dark:bg-[#151221]">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFEAFD] text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE3D8] bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151221] sm:px-5 sm:py-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFD] text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]">
               <Sword size={18} weight="bold" />
             </span>
-            <div>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
+            <div className="min-w-0">
+              <h3 className="truncate font-[family-name:var(--font-display)] text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-lg">
                 Pixels Knockout Bracket ({useEight ? "Top 8" : "Top 4"})
               </h3>
-              <p className="font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
-                Click contenders to advance or simulate weighted by points &amp; cheers
+              <p className="truncate font-mono text-[11px] text-[#7C756B] dark:text-[#9890A6]">
+                Click contenders or simulate weighted odds
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={handleAutoSim}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E55B3C] px-3.5 font-mono text-xs font-bold text-white"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E55B3C] px-3.5 font-mono text-xs font-bold text-white"
             >
               <Lightning size={13} weight="fill" />
               <span>Sim Bracket</span>
@@ -230,7 +230,7 @@ export function KnockoutBracketModal({
               type="button"
               onClick={handleReset}
               aria-label="Reset Bracket"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
             >
               <ArrowsClockwise size={14} weight="bold" />
             </button>
@@ -238,7 +238,7 @@ export function KnockoutBracketModal({
               type="button"
               onClick={onClose}
               aria-label="Close Bracket"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E4DDD2] bg-[#FAF7F2] text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
             >
               <X size={15} weight="bold" />
             </button>

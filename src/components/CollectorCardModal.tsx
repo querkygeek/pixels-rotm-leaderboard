@@ -522,7 +522,7 @@ export function CollectorCardModal({
                             transformStyle: "preserve-3d",
                           }
                     }
-                    className={`${activeSkin.bgClass} relative overflow-hidden rounded-3xl border border-white/20 p-5 shadow-[0_24px_50px_rgba(18,16,36,0.34)]`}
+                    className={`${activeSkin.bgClass} relative overflow-hidden rounded-3xl border border-white/20 p-4 shadow-[0_24px_50px_rgba(18,16,36,0.34)] sm:p-5`}
                   >
                     {!shouldReduceMotion ? (
                       <motion.div
@@ -545,7 +545,7 @@ export function CollectorCardModal({
                     <div className="relative z-0">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                          className={`inline-flex items-center gap-2 whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.14em] sm:text-[11px] sm:tracking-[0.16em] ${
                             skin === "cream" ? "text-[#C94426]" : "text-[#FBC59F]"
                           }`}
                         >
@@ -563,7 +563,7 @@ export function CollectorCardModal({
                           <span>Pixels Club NITA</span>
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                          className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
                             skin === "cream"
                               ? "bg-white text-[#4A453E]"
                               : "border border-white/20 bg-white/10 text-white backdrop-blur-sm"
@@ -573,10 +573,10 @@ export function CollectorCardModal({
                         </span>
                       </div>
 
-                      <div className="mt-4 rounded-2xl border border-white/20 bg-white/95 p-5 text-[#1F1D1A] shadow-lg backdrop-blur-md">
-                        <div className="flex items-center justify-between gap-2">
+                      <div className="mt-4 rounded-2xl border border-white/20 bg-white/95 p-4 text-[#1F1D1A] shadow-lg backdrop-blur-md sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold text-white ${
+                            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-mono text-xs font-bold text-white ${
                               entry.rank === 1 ? "bg-[#E55B3C]" : "bg-[#1F1D1A]"
                             }`}
                           >
@@ -590,7 +590,7 @@ export function CollectorCardModal({
                               {entry.rank}
                             </span>
                           </span>
-                          <span className="font-mono text-[11px] font-semibold text-[#615A52]">
+                          <span className="truncate font-mono text-[11px] font-semibold text-[#615A52]">
                             {getTierTitle(entry.kind, entry.rank, entry.item.points)}
                           </span>
                         </div>

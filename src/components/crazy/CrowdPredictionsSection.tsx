@@ -43,8 +43,8 @@ export function CrowdPredictionsSection({
   }
 
   return (
-    <section id="crowd-arena" className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
-      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
+    <section id="crowd-arena" className="mx-auto max-w-6xl px-4 pb-4 sm:px-6 sm:pb-6">
+      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-4 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEBE4] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C94426] dark:bg-[#E55B3C]/20 dark:text-[#F7967D]">
@@ -104,7 +104,7 @@ export function CrowdPredictionsSection({
                         <button
                           type="button"
                           onClick={() => void handleCast(ranger.id)}
-                          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 font-mono text-xs font-bold transition-transform active:scale-[0.95] ${
+                          className={`inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 font-mono text-xs font-bold transition-transform active:scale-[0.95] sm:h-9 ${
                             justVoted
                               ? "bg-[#1D7A46] text-white"
                               : "bg-[#1F1D1A] text-white hover:bg-[#E55B3C] dark:bg-[#E55B3C] dark:hover:bg-[#F27A5E]"
@@ -172,7 +172,7 @@ export function CrowdPredictionsSection({
                         <button
                           type="button"
                           onClick={() => void handleCast(buira.id)}
-                          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 font-mono text-xs font-bold transition-transform active:scale-[0.95] ${
+                          className={`inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 font-mono text-xs font-bold transition-transform active:scale-[0.95] sm:h-9 ${
                             justVoted
                               ? "bg-[#1D7A46] text-white"
                               : "bg-[#4B3FA3] text-white hover:bg-[#5E50C2]"

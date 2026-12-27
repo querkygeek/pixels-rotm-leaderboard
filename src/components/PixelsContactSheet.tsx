@@ -61,8 +61,8 @@ export function PixelsContactSheet({
   }
 
   return (
-    <section id="contact-sheet" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-5 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
+    <section id="contact-sheet" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
+      <div className="passion-card-shadow rounded-3xl border border-[#EAE3D8] bg-white p-4 dark:border-white/10 dark:bg-[#1E1B2C] sm:p-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#4A453E] ring-1 ring-[#E4DDD2] dark:bg-[#262238] dark:text-[#D4CEC4] dark:ring-white/10">
@@ -94,7 +94,7 @@ export function PixelsContactSheet({
             <button
               type="button"
               onClick={() => void handleCopyWhatsApp()}
-              className="no-print inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] dark:hover:bg-[#312C48]"
+              className="no-print inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] dark:hover:bg-[#312C48] sm:h-9"
             >
               {copiedWa ? (
                 <>
@@ -112,7 +112,7 @@ export function PixelsContactSheet({
             <button
               type="button"
               onClick={() => window.print()}
-              className="no-print inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] dark:hover:bg-[#312C48]"
+              className="no-print inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] transition-colors hover:bg-white dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] dark:hover:bg-[#312C48] sm:h-9"
             >
               <Printer size={14} weight="bold" />
               <span>Poster Print</span>

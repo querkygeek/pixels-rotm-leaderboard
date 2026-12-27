@@ -40,7 +40,7 @@ export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("pixels-open-studio"))}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] transition-[transform,border-color] duration-150 ease-out hover:border-[#E55B3C] active:scale-[0.97] dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF]"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#1F1D1A] transition-[transform,border-color] duration-150 ease-out hover:border-[#E55B3C] active:scale-[0.97] dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF] sm:h-9"
           >
             <Sparkle size={14} weight="fill" className="text-[#E55B3C]" />
             <span>Studio (50)</span>
@@ -58,7 +58,7 @@ export function PublicHeader({ cycleTitle }: { cycleTitle: string }) {
 
           <Link
             href="/admin"
-            className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-t from-[#26231F] to-[#3B3732] px-3.5 text-xs font-semibold text-[#FAF7F2] shadow-sm transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.97] dark:from-[#E55B3C] dark:to-[#F07356] dark:text-white sm:text-sm"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-t from-[#26231F] to-[#3B3732] px-3 text-xs font-semibold text-[#FAF7F2] shadow-sm transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.97] dark:from-[#E55B3C] dark:to-[#F07356] dark:text-white sm:h-9 sm:px-3.5 sm:text-sm"
           >
             <LockKey size={15} weight="bold" />
             <span className="hidden sm:inline">Admin Portal</span>
