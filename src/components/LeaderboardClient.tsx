@@ -22,18 +22,30 @@ import {
   MonitorPlay,
   Sliders,
   Sparkle,
+  Star,
   Trophy,
 } from "@phosphor-icons/react";
 import { computeEntryBadges } from "@/lib/badges";
 import { useDesignStudio } from "@/lib/designStudio";
 import { formatRelativeTime, getInitials } from "@/lib/format";
+import {
+  ACCENT_PRESETS,
+  LUT_PRESETS,
+  getEarnedMilestones,
+  getEfficiencyAvg,
+  getMomentumPoints,
+  playShutterSound,
+  type AccentPresetId,
+  type DensityMode,
+  type LutPresetId,
+  type SortMode,
+} from "@/lib/studio-utils";
 import type { LeaderboardSnapshot } from "@/lib/types";
 import { getWingVisualMeta } from "@/lib/wingTheme";
 import {
   CollectorCardModal,
   type SelectedShowcaseEntry,
 } from "./CollectorCardModal";
-import { CommandPalette } from "./CommandPalette";
 import { DesignAtmosphere } from "./DesignAtmosphere";
 import { DesignStudioDock } from "./DesignStudioDock";
 import { PixelsContactSheet } from "./PixelsContactSheet";
@@ -41,6 +53,17 @@ import { PixelsWrappedModal } from "./PixelsWrappedModal";
 import { RaceTrajectoryChart } from "./RaceTrajectoryChart";
 import { SectionTimelineRail } from "./SectionTimelineRail";
 import { ShutterConfettiBurst } from "./ShutterConfettiBurst";
+import {
+  CommandPaletteModal,
+  type PaletteAction,
+} from "./studio/CommandPaletteModal";
+import { ConfettiOverlay } from "./studio/ConfettiOverlay";
+import { DslrViewfinderOverlay } from "./studio/DslrViewfinderOverlay";
+import { KioskDisplayOverlay } from "./studio/KioskDisplayOverlay";
+import {
+  StudioDrawerModal,
+  type StudioTabId,
+} from "./studio/StudioDrawerModal";
 import {
   JaggedCutoutOutline,
   LiveCycleClock,
@@ -86,12 +109,44 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     useState<SelectedShowcaseEntry | null>(null);
   const [dismissedUrlCard, setDismissedUrlCard] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
   const [simulatorOpen, setSimulatorOpen] = useState(false);
   const [wrappedOpen, setWrappedOpen] = useState(false);
   const [tvOpen, setTvOpen] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
+
+  // Studio 50 Power-Ups State
+  const [sortMode, setSortMode] = useState<SortMode>("points");
+  const [selectedBatch, setSelectedBatch] = useState<string>("All");
+  const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("pixels_pinned_rangers");
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [pinnedOnly, setPinnedOnly] = useState(false);
+  const [lut, setLut] = useState<LutPresetId>("default");
+  const [accent, setAccent] = useState<AccentPresetId>("coral");
+  const [density, setDensity] = useState<DensityMode>("comfortable");
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [viewfinder, setViewfinder] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
+  const [spotlightFocus, setSpotlightFocus] = useState(false);
+  const [syncSeconds, setSyncSeconds] = useState(15);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioTab, setStudioTab] = useState<StudioTabId>("analytics");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [kioskOpen, setKioskOpen] = useState(false);
+  const [confettiKey, setConfettiKey] = useState(0);
+  const [activityCategory, setActivityCategory] = useState<
+    "all" | "ranger" | "buira"
+  >("all");
+  const [activitySearch, setActivitySearch] = useState("");
+  const [showAllLogs, setShowAllLogs] = useState(false);
+
   const studio = useDesignStudio();
   const shouldReduceMotion = useReducedMotion();
   const urlCardId = useSyncExternalStore(
@@ -122,7 +177,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
       if (document.visibilityState === "visible") {
         void refreshLeaderboard(false);
       }
-    }, 15000);
+    }, Math.max(5, syncSeconds) * 1000);
 
     const handleFocus = () => {
       void refreshLeaderboard(false);
@@ -133,23 +188,57 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
       clearInterval(intervalId);
       window.removeEventListener("focus", handleFocus);
     };
-  }, [refreshLeaderboard]);
+  }, [refreshLeaderboard, syncSeconds]);
 
   const triggerCelebrate = useCallback(() => {
     setBurstKey((k) => k + 1);
-  }, []);
+    setConfettiKey((k) => k + 1);
+    playShutterSound(soundEnabled);
+  }, [soundEnabled]);
 
   useEffect(() => {
     let secretBuffer = "";
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCommandOpen((prev) => !prev);
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === "Escape") {
+        setPaletteOpen(false);
+        setStudioOpen(false);
+        setKioskOpen(false);
         return;
       }
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("standings-search-input")?.focus();
+        return;
+      }
+      if (e.key.toLowerCase() === "v" && !e.metaKey && !e.ctrlKey) {
+        setViewfinder((prev) => !prev);
+        return;
+      }
+      if (e.key.toLowerCase() === "k" && !e.metaKey && !e.ctrlKey) {
+        setKioskOpen((prev) => !prev);
+        return;
+      }
+      if (e.key.toLowerCase() === "t" && !e.metaKey && !e.ctrlKey) {
+        setTvOpen((prev) => !prev);
+        return;
+      }
+      if (e.key.toLowerCase() === "c" && !e.metaKey && !e.ctrlKey) {
+        triggerCelebrate();
+        return;
+      }
+      if (e.key === "?") {
+        setStudioTab("directory");
+        setStudioOpen(true);
+        return;
+      }
       if (e.key.length === 1) {
         secretBuffer = (secretBuffer + e.key.toLowerCase()).slice(-8);
         if (secretBuffer.endsWith("gold") || secretBuffer.endsWith("pixels")) {
@@ -159,13 +248,20 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
       }
     }
     function onOpenCommand() {
-      setCommandOpen(true);
+      setPaletteOpen(true);
+    }
+    function onOpenStudio() {
+      setStudioOpen(true);
     }
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pixels-open-command", onOpenCommand);
+    window.addEventListener("pixels-open-palette", onOpenCommand);
+    window.addEventListener("pixels-open-studio", onOpenStudio);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pixels-open-command", onOpenCommand);
+      window.removeEventListener("pixels-open-palette", onOpenCommand);
+      window.removeEventListener("pixels-open-studio", onOpenStudio);
     };
   }, [triggerCelebrate]);
 
@@ -200,6 +296,13 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     return ["All", ...Array.from(set)];
   }, [data.rangers]);
 
+  const batches = useMemo(() => {
+    const set = new Set<string>(
+      data.rangers.map((r) => r.batch).filter((b) => Boolean(b.trim()))
+    );
+    return ["All", ...Array.from(set).sort()];
+  }, [data.rangers]);
+
   const rankedRangers = useMemo(() => {
     return data.rangers.map((ranger, index) => ({
       ...ranger,
@@ -209,16 +312,79 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
 
   const filteredRangers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return rankedRangers.filter((r) => {
+    const list = rankedRangers.filter((r) => {
       const matchesWing = selectedWing === "All" || r.wing === selectedWing;
+      const matchesBatch = selectedBatch === "All" || r.batch === selectedBatch;
+      const matchesPin = !pinnedOnly || pinnedIds.includes(r.id);
       const matchesQuery =
         !q ||
         r.name.toLowerCase().includes(q) ||
         r.wing.toLowerCase().includes(q) ||
         r.batch.toLowerCase().includes(q);
-      return matchesWing && matchesQuery;
+      return matchesWing && matchesBatch && matchesPin && matchesQuery;
     });
-  }, [rankedRangers, searchQuery, selectedWing]);
+
+    if (sortMode === "points") return list;
+
+    return [...list].sort((a, b) => {
+      if (sortMode === "name") return a.name.localeCompare(b.name);
+      if (sortMode === "recent") {
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      }
+      if (sortMode === "momentum") {
+        const diff =
+          getMomentumPoints(b.id, data.logs, 7) -
+          getMomentumPoints(a.id, data.logs, 7);
+        return diff !== 0 ? diff : b.points - a.points;
+      }
+      if (sortMode === "efficiency") {
+        const diff =
+          getEfficiencyAvg(b.id, b.points, data.logs) -
+          getEfficiencyAvg(a.id, a.points, data.logs);
+        return diff !== 0 ? diff : b.points - a.points;
+      }
+      return a.rank - b.rank;
+    });
+  }, [
+    rankedRangers,
+    searchQuery,
+    selectedWing,
+    selectedBatch,
+    pinnedOnly,
+    pinnedIds,
+    sortMode,
+    data.logs,
+  ]);
+
+  const filteredLogs = useMemo(() => {
+    const buiraIds = new Set((data.buiras ?? []).map((b) => b.id));
+    const q = activitySearch.trim().toLowerCase();
+    return data.logs.filter((log) => {
+      const isBuira =
+        buiraIds.has(log.rangerId) || log.rangerId.startsWith("buira_");
+      if (activityCategory === "ranger" && isBuira) return false;
+      if (activityCategory === "buira" && !isBuira) return false;
+      if (!q) return true;
+      return (
+        log.rangerName.toLowerCase().includes(q) ||
+        log.reason.toLowerCase().includes(q)
+      );
+    });
+  }, [data.logs, data.buiras, activityCategory, activitySearch]);
+
+  const togglePin = useCallback((id: string) => {
+    setPinnedIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id];
+      try {
+        window.localStorage.setItem("pixels_pinned_rangers", JSON.stringify(next));
+      } catch {
+        // ignore storage write failures
+      }
+      return next;
+    });
+  }, []);
 
   const topThree = rankedRangers.slice(0, 3);
   const currentLeader = rankedRangers[0] ?? null;
@@ -282,6 +448,125 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     [data.rangers]
   );
 
+  const handleSelectMember = useCallback(
+    (kind: "ranger" | "buira", id: string) => {
+      if (kind === "ranger") {
+        const found = rankedRangers.find((r) => r.id === id);
+        if (found) setSelectedEntry({ kind: "ranger", item: found, rank: found.rank });
+      } else {
+        const found = rankedBuiras.find((b) => b.id === id);
+        if (found) setSelectedEntry({ kind: "buira", item: found, rank: found.rank });
+      }
+    },
+    [rankedRangers, rankedBuiras]
+  );
+
+  const activeLut = useMemo(
+    () => LUT_PRESETS.find((l) => l.id === lut) ?? LUT_PRESETS[0],
+    [lut]
+  );
+
+  const activeAccent = useMemo(
+    () => ACCENT_PRESETS.find((a) => a.id === accent) ?? ACCENT_PRESETS[0],
+    [accent]
+  );
+
+  const effectiveDensity: DensityMode =
+    studio.density === "compact" ? "compact" : density;
+
+  const paletteActions = useMemo<PaletteAction[]>(
+    () => [
+      {
+        id: "open-studio-analytics",
+        label: "Open Studio: Analytics (Wing War & 28d Heatmap)",
+        category: "Studio (50)",
+        onRun: () => {
+          setStudioTab("analytics");
+          setStudioOpen(true);
+        },
+      },
+      {
+        id: "open-studio-games",
+        label: "Open Studio: Arcade (Trivia, Shutter Meter, Pixel Art)",
+        category: "Studio (50)",
+        onRun: () => {
+          setStudioTab("games");
+          setStudioOpen(true);
+        },
+      },
+      {
+        id: "open-studio-tools",
+        label: "Open Studio: Tools (QR, Simulator, Exports, LUTs)",
+        category: "Studio (50)",
+        onRun: () => {
+          setStudioTab("tools");
+          setStudioOpen(true);
+        },
+      },
+      {
+        id: "open-studio-directory",
+        label: "Browse All 50 Studio Features",
+        category: "Studio (50)",
+        onRun: () => {
+          setStudioTab("directory");
+          setStudioOpen(true);
+        },
+      },
+      {
+        id: "toggle-viewfinder",
+        label: viewfinder ? "Disable DSLR Viewfinder HUD" : "Enable DSLR Viewfinder HUD",
+        category: "Camera FX",
+        onRun: () => setViewfinder((v) => !v),
+      },
+      {
+        id: "open-kiosk",
+        label: "Launch Fullscreen Projector / Kiosk Mode",
+        category: "Display",
+        onRun: () => setKioskOpen(true),
+      },
+      {
+        id: "open-tv",
+        label: "Launch TV Stage Mode",
+        category: "Display",
+        onRun: () => setTvOpen(true),
+      },
+      {
+        id: "open-simulator",
+        label: "Open What-If Rank Simulator",
+        category: "Tools",
+        onRun: () => setSimulatorOpen(true),
+      },
+      {
+        id: "open-wrapped",
+        label: "Open Pixels Wrapped Highlights",
+        category: "Highlights",
+        onRun: () => setWrappedOpen(true),
+      },
+      {
+        id: "toggle-duel",
+        label: "Toggle Head-to-Head Ranger Duel",
+        category: "Leaderboard",
+        onRun: () => {
+          setCompareOpen((prev) => !prev);
+          document.getElementById("standings")?.scrollIntoView({ behavior: "smooth" });
+        },
+      },
+      {
+        id: "celebrate",
+        label: "Fire Shutter Confetti Cannon",
+        category: "FX",
+        onRun: triggerCelebrate,
+      },
+      {
+        id: "refresh-live",
+        label: "Sync Live Points from Admin Portal",
+        category: "Sync",
+        onRun: () => void refreshLeaderboard(true),
+      },
+    ],
+    [viewfinder, triggerCelebrate, refreshLeaderboard]
+  );
+
   const podiumSlots = useMemo(() => {
     if (topThree.length === 0) return [];
     if (topThree.length === 1) return [topThree[0]];
@@ -329,7 +614,15 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
     <MotionConfig reducedMotion="user">
       <DesignAtmosphere />
       <SectionTimelineRail />
-      <div className="flex-1">
+      <div
+        className={`flex-1 transition-[filter] duration-300 ${
+          highContrast ? "contrast-125 saturate-110" : ""
+        }`}
+        style={{
+          filter:
+            activeLut.filter !== "none" ? activeLut.filter : undefined,
+        }}
+      >
         {/* Passionfroot-inspired Starry Twilight-to-Sunset Hero + Torn Paper Zine Edge */}
         <section id="hero-spotlight" className="px-3 pt-4 sm:px-6">
           <div className="passion-hero-bg relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 pb-16 pt-12 text-white shadow-[0_20px_50px_rgba(22,19,43,0.18)] sm:px-10 md:pb-20 md:pt-16">
@@ -744,40 +1037,98 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
               />
             ) : null}
 
-            <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative w-full lg:max-w-sm">
-                <MagnifyingGlass
-                  size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7C756B] dark:text-[#9890A6]"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Ranger name, wing, or batch..."
-                  aria-label="Search Rangers"
-                  className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] pl-10 pr-4 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#151221] dark:text-[#F8F5EF] dark:placeholder:text-[#9890A6]"
-                />
+            <div className="mt-6 flex flex-col gap-3">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative w-full lg:max-w-sm">
+                  <MagnifyingGlass
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7C756B] dark:text-[#9890A6]"
+                  />
+                  <input
+                    id="standings-search-input"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search Ranger name, wing, or batch... (/)"
+                    aria-label="Search Rangers"
+                    className="h-10 w-full rounded-xl border border-[#E4DDD2] bg-[#FAF7F2] pl-10 pr-4 text-sm text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#151221] dark:text-[#F8F5EF] dark:placeholder:text-[#9890A6]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <label className="sr-only" htmlFor="standings-sort-select">
+                    Sort Rangers
+                  </label>
+                  <select
+                    id="standings-sort-select"
+                    value={sortMode}
+                    onChange={(e) => setSortMode(e.target.value as SortMode)}
+                    className="h-9 rounded-full border border-[#E6DFD3] bg-[#FAF7F2] px-3 font-mono text-xs font-semibold text-[#1F1D1A] focus:border-[#E55B3C] focus:outline-none dark:border-white/10 dark:bg-[#262238] dark:text-[#F8F5EF]"
+                  >
+                    <option value="points">Sort: Points</option>
+                    <option value="momentum">Sort: 7d Momentum</option>
+                    <option value="efficiency">Sort: Avg / Award</option>
+                    <option value="recent">Sort: Recent Update</option>
+                    <option value="name">Sort: A-Z Name</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => setPinnedOnly((p) => !p)}
+                    className={`inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${
+                      pinnedOnly
+                        ? "bg-[#E55B3C] text-white"
+                        : "border border-[#E6DFD3] bg-[#FAF7F2] text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+                    }`}
+                  >
+                    <Star size={13} weight={pinnedOnly ? "fill" : "bold"} />
+                    <span>Pinned ({pinnedIds.length})</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {wings.map((wing) => {
-                  const active = selectedWing === wing;
-                  return (
-                    <button
-                      key={wing}
-                      type="button"
-                      onClick={() => setSelectedWing(wing)}
-                      className={`h-9 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
-                        active
-                          ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
-                          : "border border-[#E6DFD3] bg-[#FAF7F2] text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
-                      }`}
-                    >
-                      {wing}
-                    </button>
-                  );
-                })}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {wings.map((wing) => {
+                    const active = selectedWing === wing;
+                    return (
+                      <button
+                        key={wing}
+                        type="button"
+                        onClick={() => setSelectedWing(wing)}
+                        className={`h-8 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] ${
+                          active
+                            ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
+                            : "border border-[#E6DFD3] bg-[#FAF7F2] text-[#4A453E] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4]"
+                        }`}
+                      >
+                        {wing}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {batches.length > 1 ? (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {batches.map((batch) => {
+                      const active = selectedBatch === batch;
+                      return (
+                        <button
+                          key={batch}
+                          type="button"
+                          onClick={() => setSelectedBatch(batch)}
+                          className={`h-7 whitespace-nowrap rounded-full px-2.5 font-mono text-[11px] font-semibold transition-colors ${
+                            active
+                              ? "bg-[#4B3FA3] text-white"
+                              : "border border-[#E6DFD3] bg-white text-[#615A52] hover:border-[#CFC5B6] dark:border-white/10 dark:bg-[#151221] dark:text-[#B8B0C4]"
+                          }`}
+                        >
+                          {batch === "All" ? "All Batches" : `Batch ${batch}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -790,17 +1141,22 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     className="mx-auto text-[#E55B3C]"
                   />
                   <p className="mt-2 font-[family-name:var(--font-display)] text-base font-semibold text-[#1F1D1A] dark:text-[#F8F5EF]">
-                    Out of Focus — No matching Rangers found
+                    Out of Focus - No matching Rangers found
                   </p>
                   <p className="mt-1 text-sm text-[#615A52] dark:text-[#B8B0C4]">
-                    Try another search query or reset the active wing filter.
+                    Try another search query or reset the active filters.
                   </p>
-                  {searchQuery || selectedWing !== "All" ? (
+                  {searchQuery ||
+                  selectedWing !== "All" ||
+                  selectedBatch !== "All" ||
+                  pinnedOnly ? (
                     <button
                       type="button"
                       onClick={() => {
                         setSearchQuery("");
                         setSelectedWing("All");
+                        setSelectedBatch("All");
+                        setPinnedOnly(false);
                       }}
                       className="mt-4 inline-flex h-9 items-center rounded-xl bg-[#1F1D1A] px-4 font-mono text-xs font-bold text-white dark:bg-[#E55B3C]"
                     >
@@ -813,6 +1169,20 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                   const isFirst = ranger.rank === 1;
                   const cheersCount = (data.cheers ?? {})[ranger.id] ?? 0;
                   const wingMeta = getWingVisualMeta(ranger.wing);
+                  const momentum7d = getMomentumPoints(ranger.id, data.logs, 7);
+                  const avgAward = getEfficiencyAvg(
+                    ranger.id,
+                    ranger.points,
+                    data.logs
+                  );
+                  const milestones = getEarnedMilestones(ranger.points);
+                  const topMilestone = milestones[milestones.length - 1];
+                  const prevRanger =
+                    ranger.rank > 1 ? rankedRangers[ranger.rank - 2] : null;
+                  const gapToPrev = prevRanger
+                    ? Math.max(0, prevRanger.points - ranger.points)
+                    : 0;
+                  const isPinned = pinnedIds.includes(ranger.id);
                   const badges = computeEntryBadges({
                     id: ranger.id,
                     rank: ranger.rank,
@@ -828,12 +1198,18 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                       key={ranger.id}
                       layout={!shouldReduceMotion}
                       transition={SPRING_TRANSITION}
-                      className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-l-4 transition-[border-color,background-color] duration-150 ease-out sm:px-4 ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-l-4 transition-[border-color,background-color,opacity] duration-150 ease-out sm:px-4 ${
                         wingMeta.borderLeft
                       } ${
-                        studio.density === "compact"
+                        effectiveDensity === "compact"
                           ? "px-3 py-1.5"
-                          : "px-3 py-2.5"
+                          : effectiveDensity === "showcase"
+                            ? "px-4 py-4"
+                            : "px-3 py-2.5"
+                      } ${
+                        spotlightFocus && ranger.rank > 3
+                          ? "opacity-45 hover:opacity-100"
+                          : ""
                       } ${
                         isFirst
                           ? "border-[#F4C4AD] bg-[#FFF8F3] dark:border-[#E55B3C]/40 dark:bg-[#271F2C]"
@@ -855,11 +1231,16 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                           <span
                             className={`inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums ${
                               isFirst
-                                ? "bg-[#E55B3C] text-white"
+                                ? "text-white"
                                 : ranger.rank <= 3
                                   ? "bg-[#EFEAFD] text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF]"
                                   : "bg-[#EFE9DF] text-[#615A52] dark:bg-white/10 dark:text-[#B8B0C4]"
                             }`}
+                            style={
+                              isFirst
+                                ? { backgroundColor: activeAccent.primary }
+                                : undefined
+                            }
                           >
                             #{ranger.rank}
                           </span>
@@ -876,11 +1257,21 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                               <p className="truncate text-base font-bold text-[#1F1D1A] dark:text-[#F8F5EF]">
                                 {ranger.name}
                               </p>
+                              {topMilestone ? (
+                                <span className="hidden rounded-full bg-[#EFEAFD] px-2 py-0.5 font-mono text-[10px] font-bold text-[#4B3FA3] dark:bg-[#2D274A] dark:text-[#C9C2FF] sm:inline-flex">
+                                  {topMilestone.code}
+                                </span>
+                              ) : null}
+                              {momentum7d > 0 ? (
+                                <span className="hidden rounded-full bg-[#EAF7EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1D7A46] dark:bg-emerald-500/15 dark:text-emerald-300 md:inline-flex">
+                                  +{momentum7d} 7d
+                                </span>
+                              ) : null}
                               {badges.map((badge) => (
                                 <span
                                   key={badge.id}
                                   title={badge.description}
-                                  className="hidden rounded-full border border-[#E6DFD3] bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] sm:inline-flex"
+                                  className="hidden rounded-full border border-[#E6DFD3] bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#615A52] dark:border-white/10 dark:bg-[#262238] dark:text-[#D4CEC4] lg:inline-flex"
                                 >
                                   {badge.label}
                                 </span>
@@ -889,6 +1280,13 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                             <p className="truncate text-xs text-[#615A52] dark:text-[#B8B0C4]">
                               {ranger.wing}
                               {ranger.batch ? ` - Batch ${ranger.batch}` : ""}
+                              {prevRanger && gapToPrev > 0
+                                ? ` · ${gapToPrev} pts to #${prevRanger.rank}`
+                                : ""}
+                              {sortMode === "efficiency" ||
+                              effectiveDensity === "showcase"
+                                ? ` · Avg ${avgAward}/award`
+                                : ""}
                               {studio.showExif ? (
                                 <span className="ml-2 hidden font-mono text-[10px] text-[#7C756B] dark:text-[#9890A6] lg:inline">
                                   · {wingMeta.exifTag}
@@ -915,6 +1313,23 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                             </span>
                           </span>
                         </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => togglePin(ranger.id)}
+                        aria-label={
+                          isPinned
+                            ? `Unpin ${ranger.name}`
+                            : `Pin ${ranger.name}`
+                        }
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          isPinned
+                            ? "border-[#E55B3C]/50 bg-[#FFEBE4] text-[#E55B3C] dark:bg-[#E55B3C]/20"
+                            : "border-[#E6DFD3] bg-white text-[#7C756B] hover:text-[#1F1D1A] dark:border-white/10 dark:bg-[#262238] dark:text-[#9890A6]"
+                        }`}
+                      >
+                        <Star size={13} weight={isPinned ? "fill" : "bold"} />
                       </button>
 
                       <button
@@ -1103,30 +1518,70 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
         {/* Recent Point Activity Feed */}
         <section id="activity" className="py-14">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div>
-              <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-3xl">
-                Recent Point Awards
-              </h2>
-              <p className="mt-1 text-sm text-[#615A52] dark:text-[#B8B0C4]">
-                Live updates recorded from the Pixels Admin Portal.
-              </p>
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#1F1D1A] dark:text-[#F8F5EF] sm:text-3xl">
+                  Recent Point Awards
+                </h2>
+                <p className="mt-1 text-sm text-[#615A52] dark:text-[#B8B0C4]">
+                  Live updates recorded from the Pixels Admin Portal.
+                </p>
+              </div>
+
+              {data.logs.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    value={activitySearch}
+                    onChange={(e) => setActivitySearch(e.target.value)}
+                    placeholder="Filter logs..."
+                    aria-label="Filter point award logs"
+                    className="h-8 w-44 rounded-full border border-[#E4DDD2] bg-white px-3 text-xs text-[#1F1D1A] placeholder:text-[#7C756B] focus:border-[#E55B3C] focus:outline-none dark:border-white/10 dark:bg-[#1E1B2C] dark:text-[#F8F5EF]"
+                  />
+                  <div className="inline-flex rounded-full border border-[#E4DDD2] bg-white p-0.5 dark:border-white/10 dark:bg-[#1E1B2C]">
+                    {(["all", "ranger", "buira"] as const).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setActivityCategory(cat)}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
+                          activityCategory === cat
+                            ? "bg-[#1F1D1A] text-white dark:bg-[#E55B3C]"
+                            : "text-[#615A52] dark:text-[#B8B0C4]"
+                        }`}
+                      >
+                        {cat === "all"
+                          ? "All"
+                          : cat === "ranger"
+                            ? "Rangers"
+                            : "Buiras"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
-            {data.logs.length === 0 ? (
+            {filteredLogs.length === 0 ? (
               <p className="mt-6 text-sm text-[#7C756B] dark:text-[#9890A6]">
-                No point updates logged yet for this cycle.
+                {data.logs.length === 0
+                  ? "No point updates logged yet for this cycle."
+                  : "No logs match the selected category or search filter."}
               </p>
             ) : (
               <div className="mt-6 overflow-hidden rounded-3xl border border-[#2C273C] bg-[#161326] p-3 shadow-md">
                 <div className="pixels-film-sprockets h-3 w-full rounded-sm opacity-75" />
                 <div className="my-3 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-                  {data.logs.slice(0, 6).map((log, idx) => (
+                  {(showAllLogs
+                    ? filteredLogs.slice(0, 60)
+                    : filteredLogs.slice(0, 6)
+                  ).map((log, idx) => (
                     <div
                       key={log.id}
                       className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white p-5 dark:bg-[#1E1B2C]"
                     >
                       <div className="mb-2 flex items-center justify-between font-mono text-[10px] font-bold text-[#7C756B] dark:text-[#9890A6]">
-                        <span>EXP 0{idx + 1}</span>
+                        <span>EXP {String(idx + 1).padStart(2, "0")}</span>
                         <span>35MM LOG</span>
                       </div>
                       <div className="flex items-start justify-between gap-3">
@@ -1155,6 +1610,19 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
                     </div>
                   ))}
                 </div>
+                {filteredLogs.length > 6 ? (
+                  <div className="mb-2 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllLogs((v) => !v)}
+                      className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-mono text-xs font-semibold text-white hover:bg-white/20"
+                    >
+                      {showAllLogs
+                        ? "Collapse to Top 6"
+                        : `Show All ${Math.min(60, filteredLogs.length)} Logs`}
+                    </button>
+                  </div>
+                ) : null}
                 <div className="pixels-film-sprockets h-3 w-full rounded-sm opacity-75" />
               </div>
             )}
@@ -1267,6 +1735,7 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           entry={effectiveSelectedEntry}
           cycleTitle={data.config.cycleTitle}
           logs={selectedEntryLogs}
+          soundEnabled={soundEnabled}
           cheersCount={
             effectiveSelectedEntry
               ? ((data.cheers ?? {})[effectiveSelectedEntry.item.id] ?? 0)
@@ -1281,26 +1750,46 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           }}
         />
 
-        {/* 10 Crazy Features Overlays */}
-        <CommandPalette
-          open={commandOpen}
-          onClose={() => setCommandOpen(false)}
-          rangers={rankedRangers}
-          buiras={rankedBuiras}
-          wings={wings}
-          onSelectEntry={(entry) => setSelectedEntry(entry)}
-          onSelectWing={(wing) => setSelectedWing(wing)}
-          onToggleCompare={() => {
-            setCompareOpen((prev) => !prev);
+        {/* Studio 50 Power-Ups & Command Palette Overlays */}
+        <CommandPaletteModal
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          snapshot={data}
+          actions={paletteActions}
+          onSelectMember={handleSelectMember}
+        />
+
+        <StudioDrawerModal
+          open={studioOpen}
+          activeTab={studioTab}
+          setActiveTab={setStudioTab}
+          onClose={() => setStudioOpen(false)}
+          snapshot={data}
+          lut={lut}
+          setLut={setLut}
+          accent={accent}
+          setAccent={setAccent}
+          density={density}
+          setDensity={setDensity}
+          soundEnabled={soundEnabled}
+          setSoundEnabled={setSoundEnabled}
+          viewfinder={viewfinder}
+          setViewfinder={setViewfinder}
+          highContrast={highContrast}
+          setHighContrast={setHighContrast}
+          spotlightFocus={spotlightFocus}
+          setSpotlightFocus={setSpotlightFocus}
+          syncSeconds={syncSeconds}
+          setSyncSeconds={setSyncSeconds}
+          onOpenKiosk={() => setKioskOpen(true)}
+          onTriggerConfetti={triggerCelebrate}
+          onSelectWing={(wing) => {
+            setSelectedWing(wing);
             document
               .getElementById("standings")
               ?.scrollIntoView({ behavior: "smooth" });
           }}
-          onOpenSimulator={() => setSimulatorOpen(true)}
-          onOpenWrapped={() => setWrappedOpen(true)}
-          onOpenTvMode={() => setTvOpen(true)}
-          onTriggerCelebrate={triggerCelebrate}
-          onRefresh={() => void refreshLeaderboard(true)}
+          onSelectMember={handleSelectMember}
         />
 
         <WhatIfSimulatorModal
@@ -1332,7 +1821,21 @@ export function LeaderboardClient({ initialData }: LeaderboardClientProps) {
           cheers={data.cheers ?? {}}
         />
 
+        <KioskDisplayOverlay
+          open={kioskOpen}
+          snapshot={data}
+          onClose={() => setKioskOpen(false)}
+        />
+
+        <DslrViewfinderOverlay
+          enabled={viewfinder}
+          rangerCount={data.rangers.length}
+          totalPoints={totalClubPoints}
+          lutName={activeLut.name}
+        />
+
         <ShutterConfettiBurst burstKey={burstKey} />
+        <ConfettiOverlay burstKey={confettiKey} />
         <DesignStudioDock onOpenWrapped={() => setWrappedOpen(true)} />
       </div>
     </MotionConfig>

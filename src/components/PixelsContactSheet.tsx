@@ -39,12 +39,12 @@ export function PixelsContactSheet({
 
   async function handleCopyWhatsApp() {
     const lines = [
-      `📸 *PIXELS CLUB NITA — ${cycleTitle} Standings*`,
+      `📸 *PIXELS CLUB NITA - ${cycleTitle} Standings*`,
       "",
       ...rangers.slice(0, 10).map((r) => {
         const prefix =
           r.rank === 1 ? "👑" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `#${r.rank}`;
-        return `${prefix} *${r.name}* (${r.wing}) — ${r.points} pts`;
+        return `${prefix} *${r.name}* (${r.wing}) - ${r.points} pts`;
       }),
     ];
     if (buiras[0]) {

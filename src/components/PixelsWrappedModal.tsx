@@ -127,7 +127,7 @@ export function PixelsWrappedModal({
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-[#E7E1F2]">
                 Across {rangers.length} active Rangers and {logs.length} logged
-                contributions—with {stats.totalCheers} live club cheers fired.
+                contributions, with {stats.totalCheers} live club cheers fired.
               </p>
             </div>
           ) : null}
